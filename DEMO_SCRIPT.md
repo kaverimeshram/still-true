@@ -1,6 +1,6 @@
 # Still True demo script (150 seconds)
 
-Voice: one human, plain. Screen: captions on. Demo data is fictional and labelled DEMO in the pages. Record against a site where Load demo runbooks has run, the PAY seed has run, SRE On-call has two members and the escalation contact is not one of them.
+Voice: one human, plain. Screen: captions on. Demo data is fictional and labelled DEMO in the pages. Record against a site where Set up demo has just run: the PAY work items and the SRE On-call team come from the labelled demo dataset, and the escalation contact is not on the team.
 
 Pre-roll setup: tab 1 Confluence page "Payments DB failover"; tab 2 Runbook Health; tab 3 Jira PAY board; tab 4 Rovo chat with the Still True agent; tab 5 an MCP client (Rovo Dev or MCP Inspector) with Still True connected.
 

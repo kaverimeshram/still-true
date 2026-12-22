@@ -56,15 +56,15 @@ The same two read-only checks, `check-runbook` and `list-stale-runbooks`, are an
 
 ## Runbook Health
 
-One page for the whole site: every labelled runbook sorted by severity with its linked Jira projects, top finding, review date and owner; per-space settings (team, Jira projects, age and churn thresholds, space admins only); the receipt chain; and a labelled demo loader.
+One page for the whole site: every labelled runbook sorted by severity with its linked Jira projects, top finding, review date and owner; per-space settings (team, Jira projects, age and churn thresholds, space admins only); the receipt chain; and a one-click **Set up demo**.
 
 ## Try it in five minutes
 
-1. Install Still True on a Confluence site and have a site admin grant its Teamwork Graph scopes (Atlassian Administration, Apps, Still True).
-2. Open Runbook Health, Settings tab: enter a space key, press **Detect teams and projects**, pick the owning team and Jira projects, save.
-3. Demo tab: **Load demo runbooks** creates six labelled pages. Run `node seed/jira-seed.mjs` once (see the file header) to create the PAY project with 30 work items.
-4. Open **Payments DB failover**: STALE with PAY work items quoted beside the steps they contradict.
-5. Make it fail yourself: create a PAY work item "Replace acm-prod with acm-pca-prod", move it to Done, reopen the TLS certificate rotation runbook. Your own work item is now quoted beside the step.
+1. Install Still True on a Confluence site (Rovo-enabled sites work as they are).
+2. Open Runbook Health (Apps menu), Demo tab, press **Set up demo**. One click creates the SRE space, six labelled runbooks, and a labelled demo dataset: the PAY project with 30 work items (14 Done) and the SRE On-call team. Nothing to paste, no ids, no tokens.
+3. The Runbooks tab now reads four STALE and two TRUSTED. Open **Payments DB failover**: the PAY work items are quoted beside the steps they contradict and the escalation contact is outside the team.
+4. Press **Apply suggestion** on a rename, then ask the Still True agent in Rovo "Which runbooks in SRE are stale?".
+5. On live data: a space admin maps any space to its Jira projects and owning team in the Settings tab; the same rules then read Teamwork Graph as the viewing user. `node seed/jira-seed.mjs` seeds a real PAY project, and a work item you finish yourself ("Replace acm-prod with acm-pca-prod") is quoted beside the step it contradicts. **Reset demo** removes the demo pages and dataset and restores the space settings that were there before.
 
 ## Build and verify
 

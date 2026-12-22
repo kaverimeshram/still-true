@@ -45,10 +45,10 @@ export const ari = {
 // adminOf: space keys the viewer administers; hidden: pageIds the viewer cannot see.
 export const site = {
   spaces: new Map(), pages: new Map(), calls: [], nextId: 1000,
-  adminOf: new Set(), readOnly: new Set(), hidden: new Set(), putFails: null, createSpaceFails: null,
+  adminOf: new Set(), readOnly: new Set(), hidden: new Set(), putFails: null, createSpaceFails: null, indexLag: false, unindexed: new Set(),
   reset() {
     this.spaces.clear(); this.pages.clear(); this.calls.length = 0; this.nextId = 1000;
-    this.adminOf = new Set(); this.readOnly = new Set(); this.hidden = new Set(); this.putFails = null; this.createSpaceFails = null;
+    this.adminOf = new Set(); this.readOnly = new Set(); this.hidden = new Set(); this.putFails = null; this.createSpaceFails = null; this.indexLag = false; this.unindexed = new Set();
   },
 };
 // Teamwork Graph. silent: GraphQL fields answered 200 with no rows (missing scope).
@@ -102,6 +102,7 @@ async function requestConfluence(r, opts = {}) {
     const b = JSON.parse(opts.body);
     const id = String(site.nextId++);
     site.pages.set(id, { id, title: b.title, spaceId: b.spaceId, version: 1, createdAt: new Date().toISOString(), doc: JSON.parse(b.body.value), labels: new Set() });
+    if (site.indexLag) site.unindexed.add(id);
     return json(200, { id, title: b.title });
   }
   if (url === '/wiki/api/v2/spaces' && method === 'POST') {
@@ -125,7 +126,7 @@ async function requestConfluence(r, opts = {}) {
   if (url.startsWith('/wiki/rest/api/content/search?')) {
     const cql = new URLSearchParams(url.split('?')[1]).get('cql');
     const label = /label = "([^"]+)"/.exec(cql)?.[1], space = /space = "([^"]+)"/.exec(cql)?.[1], title = /title = "([^"]+)"/.exec(cql)?.[1];
-    const rows = [...site.pages.values()].filter((p) => !site.hidden.has(p.id)
+    const rows = [...site.pages.values()].filter((p) => !site.hidden.has(p.id) && !site.unindexed.has(p.id)
       && (!label || p.labels.has(label)) && (!space || spaceById(p.spaceId)?.key === space) && (!title || p.title === title));
     return json(200, { results: rows.map((p) => ({ id: p.id, title: p.title, space: { key: spaceById(p.spaceId)?.key } })) });
   }

@@ -20,7 +20,7 @@ Still True is a Forge app for Confluence. It checks every step of a runbook agai
 - UNKNOWN is a real answer. When the Teamwork Graph is silent (a scope not granted answers HTTP 200 with no rows) the page reads UNKNOWN with numbered admin steps, never TRUSTED.
 - One-click fixes a person approves. A rename carries its replacement: Apply suggestion rewrites only that token through the Confluence v2 page update as the user, bumps the version and writes a receipt. Mark verified (with "I reviewed every step") starts a new review period.
 - Hash-chained receipts for every fix, flag, dismissal, rejection and verification, with a one-click Verify chain that names the first receipt that was edited or removed.
-- Runbook Health: all labelled runbooks sorted by severity with linked Jira projects, top finding, review date and owner, plus per-space settings, the receipt chain and a labelled demo loader.
+- Runbook Health: all labelled runbooks sorted by severity with linked Jira projects, top finding, review date and owner, plus per-space settings, the receipt chain and a one-click Set up demo.
 - A Rovo agent that checks before it answers and proposes fixes only as stored proposals, and an MCP server so an AI on-call agent asks Still True before it executes a step.
 
 ## How we built it
@@ -53,10 +53,10 @@ Atlassian Forge, Confluence, Teamwork Graph, Rovo agents, rovo:mcp, UI Kit, Forg
 - Site admin: approve the Teamwork Graph scopes listed on the install screen (Atlassian Administration, Apps, Still True shows them afterwards).
 - Rovo: confirm Rovo is enabled on the site, then open Rovo chat and pick the Still True agent.
 - MCP: Atlassian Administration, Connected apps, Still True, enable external tools to call the MCP server from outside Atlassian.
-- Open the Runbook Health page (Apps menu). Settings tab: enter a space key, Detect teams and projects, pick the owning team and Jira projects, Save. Teams that are not linked to the space yet can be entered directly: paste the team ARI (ari:cloud:identity::team/<team id>) and the numeric Jira project id.
-- Demo tab: Load demo runbooks (six labelled pages). To seed Jira, run node seed/jira-seed.mjs once with your own site credentials (see the file header); it creates the PAY project and 30 work items.
+- Open the Runbook Health page (Apps menu), Demo tab, press Set up demo. One click creates the SRE space, six labelled runbooks, and a labelled demo dataset (the PAY project with 30 work items and the SRE On-call team). Nothing to paste, no ids, no tokens. The Runbooks tab then reads four STALE and two TRUSTED.
+- On live data, a space admin maps a space to real Jira projects and the owning team in the Settings tab (team ARI and numeric project id are accepted directly); the same rules then read Teamwork Graph. node seed/jira-seed.mjs seeds a real PAY project with your own site credentials. Reset demo removes the demo pages and dataset and restores the previous space settings.
 - Open Payments DB failover: STALE with the contradicting PAY work items quoted beside steps 3 and 5 and the escalation contact outside the team.
-- Make it fail yourself: create the PAY work item "Replace acm-prod with acm-pca-prod", move it to Done, open TLS certificate rotation (after Apply suggestion and Mark verified it reads TRUSTED), and your own work item now appears beside step 1 as STALE.
+- Make it fail yourself on live data: create the PAY work item "Replace acm-prod with acm-pca-prod" in Jira, move it to Done, open TLS certificate rotation (after Apply suggestion and Mark verified it reads TRUSTED), and your own work item now appears beside step 1 as STALE.
 - Rovo: ask "Can I trust the Kafka consumer lag runbook?" then "propose replacing kafka-old-01 with kafka-prod-02". The proposal waits in the Still True popup for a person to apply or reject.
 
 ## Video

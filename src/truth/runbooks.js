@@ -68,19 +68,24 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
   };
 
   async function list({ spaceKey } = {}, ctx) {
-    const found = (await confluence.searchRunbooks({ spaceKey, limit: MAX_RUNBOOKS + 1 }));
+    const searched = await confluence.searchRunbooks({ spaceKey, limit: MAX_RUNBOOKS + 1 });
+    // The search index trails page creation by seconds. Pages Set up demo created and labelled are runbooks by construction.
+    const unindexed = (await store.demoPages()).filter((t) => (!spaceKey || t.spaceKey === spaceKey) && !searched.some((s) => s.id === t.id)).map((t) => ({ ...t, tracked: true }));
+    const found = [...searched, ...unindexed];
     const pages = found.slice(0, MAX_RUNBOOKS);
     const graphCache = new Map();
     const records = [];
     for (let i = 0; i < pages.length; i += 3) {
       records.push(...await Promise.all(pages.slice(i, i + 3).map(async (pg) => {
         try { return (await check(pg.id, { ...ctx, graphCache })).record; } catch (e) {
+          if (pg.tracked && e.status === 404) return null;
           return { pageId: pg.id, spaceKey: pg.spaceKey, title: pg.title, verdict: 'UNKNOWN', label: 'UNKNOWN', staleCount: 0, findings: [{ rule: 'UNKNOWN', severity: 'UNKNOWN', evidence: { read: 'page', detail: e.message, fix: 'Open the page to confirm you can view it.' } }] };
         }
       })));
     }
-    records.sort((a, b) => RANK[a.verdict] - RANK[b.verdict] || b.staleCount - a.staleCount || a.title.localeCompare(b.title));
-    return { runbooks: records, truncated: found.length > MAX_RUNBOOKS };
+    const shown = records.filter(Boolean);
+    shown.sort((a, b) => RANK[a.verdict] - RANK[b.verdict] || b.staleCount - a.staleCount || a.title.localeCompare(b.title));
+    return { runbooks: shown, truncated: found.length > MAX_RUNBOOKS };
   }
 
   /** Rovo / MCP by title or id: finds the page, then checks it. */
@@ -252,7 +257,7 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
       const created = [], reused = [];
       const nowMs = now().getTime();
       await Promise.all(buildDemoRunbooks({ contactAccountId: ctx.accountId, contactName: 'Priya Nair', now: nowMs }).map(async (rb) => {
-        const existing = (await confluence.findByTitle(rb.title, space.key))[0];
+        const existing = tracked.find((t) => t.title === rb.title && t.spaceKey === space.key) || (await confluence.findByTitle(rb.title, space.key))[0];
         if (existing) { reused.push(existing.title); return; }
         const page = await confluence.createPage({ spaceId: space.id, title: rb.title, doc: rb.doc });
         await confluence.addLabel(page.id, DEMO_LABEL);

@@ -382,6 +382,18 @@ test('demo: on a bare site one click creates the SRE space, six labelled pages a
   assert.equal(esc.evidence.team, 'SRE On-call (demo data)');
 });
 
+test('demo: pages the search index has not caught up with are listed at once, and a second Set up does not duplicate them', async () => {
+  bare();
+  site.indexLag = true;
+  await callAs(KAMAL, 'setupDemo', {});
+  assert.equal((await callAs(KAMAL, 'setupDemo', {})).reused.length, 6);
+  assert.equal(site.pages.size, 6);
+  const list = await runbooksOf();
+  assert.deepEqual(Object.fromEntries(Object.entries(list).map(([t, x]) => [t, x.verdict])), VERDICTS);
+  site.pages.delete(list['CDN purge'].pageId);
+  assert.equal((await callAs(KAMAL, 'listRunbooks', {})).runbooks.length, 5, 'a demo page deleted by hand drops out instead of reading UNKNOWN');
+});
+
 test('demo: the same pages read the same verdicts and rules on live Jira and Teams data as on the demo dataset', async () => {
   const rulesByTitle = async () => Object.fromEntries(Object.entries(await runbooksOf()).map(([t, x]) => [t, x.findings.map((f) => f.rule).sort().join()]));
   await world();
