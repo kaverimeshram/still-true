@@ -432,3 +432,14 @@ test('byline popup path with only what the UI sends: page comes from the context
   assert.equal(done.runbook.verdict, 'TRUSTED');
   assert.deepEqual((await callAs(KAMAL, 'verifyReceipts')).ok, true);
 });
+
+test('a decision already claimed (another click in flight) blocks a second apply before any write', async () => {
+  const id = pages['Payments DB failover'];
+  const p = await index.proposeFix({ pageId: id, stepIndex: 3, before: 'pgbouncer-01', after: 'pgbouncer-02' }, { accountId: KAMAL, cloudId: CLOUD });
+  await mem.set(`decision:${p.proposalId}`, { by: SAKIB, at: NOWISO() });
+  const r = await callAs(KAMAL, 'decideProposal', { proposalId: p.proposalId, decision: 'apply' });
+  assert.equal(r.ok, false); assert.match(r.errors[0], /already decided/);
+  assert.equal(putCalls().length, 0);
+  const rej = await callAs(KAMAL, 'decideProposal', { proposalId: p.proposalId, decision: 'reject' });
+  assert.match(rej.errors[0], /already decided/);
+});
