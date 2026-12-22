@@ -54,6 +54,7 @@ export function createGraph({ request, cache = new Map() }) {
           const response = await request(query, { ...variables, after });
           answer = readConnection({ status: response.status, body: await response.json().catch(() => null) }, field);
         } catch (error) { answer = readConnection({ error }, field); }
+        if (answer.denied || answer.failed) console.error(`Teamwork Graph ${field} ${answer.denied ? 'denied' : 'failed'}: ${String(answer.denied || answer.failed).slice(0, 300)}`);
         if (answer.denied) return { status: 'denied', error: answer.denied, rows: [] };
         if (answer.failed) return { status: 'failed', error: answer.failed, rows: [] };
         nodes.push(...answer.nodes);

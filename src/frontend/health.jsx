@@ -136,7 +136,7 @@ function Settings({ setNotice }) {
       {info ? (
         <Stack space="space.150">
           {!info.canAdmin ? <SectionMessage appearance="warning"><Text>You are not an admin of {safeText(info.space.key)}, so you can read these settings but not save them.</Text></SectionMessage> : null}
-          {info.teamsStatus !== 'ok' ? <SectionMessage appearance="warning" title="Teams could not be read">{adminSteps}</SectionMessage> : null}
+          {info.teamsStatus !== 'ok' ? <SectionMessage appearance="warning" title="Teams could not be read">{info.teamsError ? <Text>{safeText(info.teamsError)}</Text> : null}{adminSteps}</SectionMessage> : null}
           {info.teamsStatus === 'ok' && info.teams.length === 0 ? <SectionMessage appearance="info"><Text>No team is linked to this space in Atlassian Teams. Link a team to the space, or paste a team ARI below.</Text></SectionMessage> : null}
           {info.teams.map((t) => (
             <Box key={t.ari} xcss={card}>
