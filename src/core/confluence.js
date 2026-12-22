@@ -13,6 +13,7 @@ async function call(path, options = {}) {
   const response = await api.asUser().requestConfluence(path, { headers: JSON_HEADERS, ...options });
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
+    console.error(`Confluence ${options.method || 'GET'} ${String(path).split('?')[0]} answered ${response.status}: ${detail.slice(0, 300)}`);
     throw new ConfluenceError(response.status, `Confluence HTTP ${response.status}${detail ? `: ${detail.slice(0, 200)}` : ''}`);
   }
   return response.status === 204 ? null : response.json();
