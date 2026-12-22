@@ -43,7 +43,7 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
       verdict: result.verdict, label: verdictLabel(result), staleCount: result.staleCount,
       reviewedAt: result.reviewedAt, reviewedSource: result.reviewedSource,
       findings: result.findings, dismissed: result.dismissed,
-      owners: owners.rows.map((o) => o.name || o.accountId), projects: config.jiraProjects.map((x) => x.key || x.ari),
+      owners: owners.rows.map((o) => o.name || o.accountId), projects: config.jiraProjects.map((x) => x.key || `project ${x.ari.split('/').pop()}`),
       steps: parsed.steps.map((s) => ({ index: s.index, label: s.label, text: s.text })),
       computedAt: now().toISOString(), computedBy: ctx.accountId || null,
     };

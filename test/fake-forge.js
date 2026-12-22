@@ -110,9 +110,9 @@ async function requestConfluence(r, opts = {}) {
     const s = spaceById(m[1]);
     return s ? json(200, { operations: site.adminOf.has(s.key) ? [{ operation: 'administer', targetType: 'space' }] : [{ operation: 'read', targetType: 'space' }] }) : json(404, {});
   }
-  if ((m = /^\/wiki\/rest\/api\/content\/(\d+)\?expand=operations$/.exec(url))) {
+  if ((m = /^\/wiki\/api\/v2\/pages\/(\d+)\/operations$/.exec(url))) {
     const p = site.pages.get(m[1]);
-    return p ? json(200, { id: p.id, operations: site.readOnly.has(p.id) ? [{ operation: 'read', targetType: 'page' }] : [{ operation: 'update', targetType: 'page' }] }) : json(404, {});
+    return p ? json(200, { operations: site.readOnly.has(p.id) ? [{ operation: 'read', targetType: 'page' }] : [{ operation: 'update', targetType: 'page' }] }) : json(404, {});
   }
   if (url.startsWith('/wiki/rest/api/content/search?')) {
     const cql = new URLSearchParams(url.split('?')[1]).get('cql');

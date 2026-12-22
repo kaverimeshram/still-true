@@ -13,7 +13,7 @@ async function call(path, options = {}) {
   const response = await api.asUser().requestConfluence(path, { headers: JSON_HEADERS, ...options });
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
-    console.error(`Confluence ${options.method || 'GET'} ${String(path).split('?')[0]} answered ${response.status}: ${detail.slice(0, 300)}`);
+    console.error(`Confluence ${options.method || 'GET'} ${String(path.value ?? path).split('?')[0]} answered ${response.status}: ${detail.slice(0, 300)}`);
     throw new ConfluenceError(response.status, `Confluence HTTP ${response.status}${detail ? `: ${detail.slice(0, 200)}` : ''}`);
   }
   return response.status === 204 ? null : response.json();
@@ -58,8 +58,8 @@ export const confluence = {
   },
 
   async canUpdatePage(id) {
-    const c = await call(route`/wiki/rest/api/content/${id}?expand=operations`);
-    return (c.operations || []).some((o) => o.operation === 'update' && o.targetType === 'page');
+    const r = await call(route`/wiki/api/v2/pages/${id}/operations`);
+    return (r.operations || []).some((o) => o.operation === 'update' && o.targetType === 'page');
   },
 
   /** Pages carrying the runbook label the viewer can see, optionally in one space. */
