@@ -1,0 +1,27 @@
+{
+ "frames": 161,
+ "dur": 9.542999839782714,
+ "timeline": [
+  {
+   "t": 0.5,
+   "type": "mark",
+   "label": "page-open"
+  },
+  {
+   "t": 3.58,
+   "type": "mark",
+   "label": "scrolled"
+  },
+  {
+   "t": 5.79,
+   "type": "mark",
+   "label": "step3",
+   "box": {
+    "x": 614.078125,
+    "y": 345.59375,
+    "w": 109.1953125,
+    "h": 22.5
+   }
+  }
+ ]
+}

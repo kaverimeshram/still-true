@@ -1,0 +1,1 @@
+(()=>{if(window.__rd)return;window.__rd=1;const NAMES=/Kamal|geniusamansingh/i;const go=()=>{document.querySelectorAll('span,a,p,div,td,strong,li,button').forEach(e=>{if(e.dataset.rd)return;if([...e.childNodes].some(n=>n.nodeType===3&&NAMES.test(n.textContent))){e.dataset.rd=1;e.style.filter='blur(7px)';}});};setInterval(go,250);go();})();

@@ -1,0 +1,55 @@
+{
+ "frames": 493,
+ "dur": 32.69499979019165,
+ "timeline": [
+  {
+   "t": 2.11,
+   "type": "click",
+   "label": "STALE (3)",
+   "x": 710.40625,
+   "y": 238,
+   "w": 64.21875,
+   "h": 24
+  },
+  {
+   "t": 4.81,
+   "type": "mark",
+   "label": "popup"
+  },
+  {
+   "t": 9.01,
+   "type": "mark",
+   "label": "step5"
+  },
+  {
+   "t": 11.63,
+   "type": "mark",
+   "label": "apply-btn",
+   "box": {
+    "x": 743.6666870117188,
+    "y": 606,
+    "w": 140.8828125,
+    "h": 32
+   }
+  },
+  {
+   "t": 11.63,
+   "type": "click",
+   "label": "Apply suggestion",
+   "x": 743.6666870117188,
+   "y": 606,
+   "w": 140.8828125,
+   "h": 32
+  },
+  {
+   "t": 13.73,
+   "type": "mark",
+   "label": "applied"
+  },
+  {
+   "t": 27.7,
+   "type": "mark",
+   "label": "page-after"
+  }
+ ]
+}

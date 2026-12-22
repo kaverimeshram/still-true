@@ -1,0 +1,39 @@
+{
+ "frames": 219,
+ "dur": 13.662999963760376,
+ "timeline": [
+  {
+   "t": 0.5,
+   "type": "mark",
+   "label": "open"
+  },
+  {
+   "t": 2.33,
+   "type": "click",
+   "label": "Space key, for example SRE (blank for all)",
+   "x": 353,
+   "y": 534,
+   "w": 787.1953125,
+   "h": 36
+  },
+  {
+   "t": 4.24,
+   "type": "click",
+   "label": "Check now",
+   "x": 1149.1953125,
+   "y": 536,
+   "w": 98.8046875,
+   "h": 32
+  },
+  {
+   "t": 6.29,
+   "type": "mark",
+   "label": "listed"
+  },
+  {
+   "t": 9.27,
+   "type": "mark",
+   "label": "scrolled"
+  }
+ ]
+}

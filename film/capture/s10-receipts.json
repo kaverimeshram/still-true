@@ -1,0 +1,29 @@
+{
+ "frames": 197,
+ "dur": 13.504000043869018,
+ "timeline": [
+  {
+   "t": 2.02,
+   "type": "click",
+   "label": "Receipts",
+   "x": 497.7578125,
+   "y": 168,
+   "w": 73.765625,
+   "h": 32
+  },
+  {
+   "t": 6.62,
+   "type": "click",
+   "label": "Verify chain",
+   "x": 352,
+   "y": 236,
+   "w": 103.9375,
+   "h": 32
+  },
+  {
+   "t": 8.3,
+   "type": "mark",
+   "label": "verified"
+  }
+ ]
+}

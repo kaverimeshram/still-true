@@ -4,3 +4,7 @@ node_modules/
 .progress/
 *.log
 .forge-cache/
+film/node_modules/
+film/out/
+film/public/cap/
+film/capture/*.jpg
