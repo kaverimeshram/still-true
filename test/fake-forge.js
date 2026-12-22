@@ -145,6 +145,12 @@ const edges = (rows, after, field) => {
 async function requestTeamworkGraph(query, variables, operationName) {
   assert.equal(operationName, /query\s+(\w+)/.exec(query)?.[1], 'operationName must name the operation in the query document');
   assert.match(operationName, /^[A-Za-z0-9]{3,}_[A-Za-z0-9]{4,}$/, 'Teamwork Graph demands an operation name shaped [company]_[operation]');
+  // the live API rejects one field selected under two fragments when its nullability differs (FieldsConflict); only id is shared safely
+  const seenFields = new Set();
+  for (const [, , body] of query.matchAll(/\.\.\. on (\w+) \{([^{}]*)\}/g)) for (const f of body.trim().split(/\s+/).filter((x) => x !== 'id')) {
+    assert.ok(!seenFields.has(f), `field "${f}" is selected under two fragments: the live graph answers FieldsConflict`);
+    seenFields.add(f);
+  }
   const field = FIELD.exec(query)?.[1];
   graphSite.calls.push({ field, variables });
   assert.ok(field, `fake graph has no field in: ${query.slice(0, 80)}`);

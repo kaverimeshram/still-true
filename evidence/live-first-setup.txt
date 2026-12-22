@@ -1,0 +1,4 @@
+Set up demo on one-atlas-d4p4w.atlassian.net, team "SRE On-call" linked to Jira project PAY and Confluence space SRE:
+Demo ready in space SRE: 0 runbook(s) created, 6 reused. Reading live Jira project PAY and team SRE On-call through Teamwork Graph. Open the Runbooks tab.
+Before linking the team the same click answered: "Reading the demo dataset stored in Still True (No team linked to space SRE owns a readable PAY project.)".
+Finding panel text: "Source: live Jira work items and Atlassian Teams membership, read through Teamwork Graph as you." and "PAY-4 ... done 2026-12-22 [source: live Jira via Teamwork Graph]".
