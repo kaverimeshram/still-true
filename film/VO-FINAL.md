@@ -4,7 +4,7 @@ Total 1:56.6 (116.6 s). The narration track is empty by design; every sentence b
 
 The one sentence: Still True tells you a runbook is stale before the incident does.
 Terms defined on first use: runbook (the page of steps a team follows when production breaks), STALE (the page no longer matches what shipped), Jira (the team’s work tracker), Rovo (Atlassian’s built-in AI assistant).
-Protagonist: Mira, on call (fictional). One runbook page (Payments DB failover) from the 3:07 a.m. open to the Rovo answer; the TLS runbook beat is labelled as a second runbook.
+Protagonist: Mira, on call (fictional). One runbook page (Payments DB failover) from the 3:07 a.m. open through the fix to the Rovo answer.
 Footage: real captures of the live Confluence and Jira site (labelled demo dataset). Motion graphics: the 3:07 opener, the rules scene, the end card.
 
 | # | Start | End | Picture | Burned-in captions | VO with sentence start times |
