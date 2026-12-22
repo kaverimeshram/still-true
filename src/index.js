@@ -50,7 +50,8 @@ const kv = {
 };
 
 const store = createStore({ kv });
-const twg = (query, variables) => api.asUser().requestTeamworkGraph(query, variables, 'StillTrue');
+// The third argument must name the operation inside the query document.
+const twg = (query, variables) => api.asUser().requestTeamworkGraph(query, variables, /query\s+(\w+)/.exec(query)?.[1]);
 const runbooks = createRunbooks({ confluence, twg, store });
 
 // Forge bundles "type": "module" sources as strict ESM, where the default

@@ -133,7 +133,8 @@ const edges = (rows, after, field) => {
   const from = after ? Number(after) : 0, page = rows.slice(from, from + 25), next = from + 25;
   return json(200, { data: { [field]: { edges: page.map((node) => ({ node })), pageInfo: { hasNextPage: next < rows.length, endCursor: next < rows.length ? String(next) : null } } } });
 };
-async function requestTeamworkGraph(query, variables) {
+async function requestTeamworkGraph(query, variables, operationName) {
+  assert.equal(operationName, /query\s+(\w+)/.exec(query)?.[1], 'operationName must name the operation in the query document');
   const field = FIELD.exec(query)?.[1];
   graphSite.calls.push({ field, variables });
   assert.ok(field, `fake graph has no field in: ${query.slice(0, 80)}`);
