@@ -1,7 +1,7 @@
 // Drives the REAL src/index.js (resolver, Rovo handlers, byline) over the fake Forge site.
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { mem, site, graphSite, addSpace, addPage, addWork, ari, user, callAs, index, CLOUD } from './fake-forge.js';
+import { mem, site, graphSite, jiraSite, setIssue, addSpace, addPage, addWork, ari, user, callAs, index, CLOUD } from './fake-forge.js';
 import { buildDemoRunbooks } from '../src/core/seed.js';
 import { textOf } from '../src/truth/adf.js';
 
@@ -13,7 +13,7 @@ let space;
 
 // A site in which Kamal and Sakib are on SRE On-call, Priya is not, PAY holds four contradicting Done items.
 function world({ settings = true } = {}) {
-  site.reset(); graphSite.reset(); mem._map.clear();
+  site.reset(); graphSite.reset(); jiraSite.reset(); mem._map.clear();
   space = addSpace('SRE', SPACE_ID);
   site.adminOf.add('SRE');
   graphSite.teamsBySpace.set(ari.space(SPACE_ID), [{ id: TEAM, displayName: 'SRE On-call' }]);
@@ -601,4 +601,91 @@ test('a decision already claimed (another click in flight) blocks a second apply
   assert.equal(putCalls().length, 0);
   const rej = await callAs(KAMAL, 'decideProposal', { proposalId: p.proposalId, decision: 'reject' });
   assert.match(rej.errors[0], /already decided/);
+});
+
+
+// --- Jira Done trigger ---------------------------------------------------------
+const DONE_EVENT = (key) => ({ issue: { key, id: '1' }, changelog: { items: [{ field: 'status', fromString: 'In Progress', toString: 'Done' }] } });
+const onDone = (key) => index.onJiraIssueUpdated(DONE_EVENT(key));
+const commentText = (c) => JSON.stringify(c.body);
+
+test('Jira Done: one comment names the runbook, the step and the page link, and the item reaches the byline as a Jira event', async () => {
+  setIssue('PAY-40', 'Replace pgbouncer-01 with pgbouncer-02');
+  const r = await onDone('PAY-40');
+  assert.deepEqual([r.commented, r.steps], [true, 1]);
+  assert.equal(jiraSite.comments.length, 1);
+  const c = jiraSite.comments[0];
+  assert.equal(c.key, 'PAY-40');
+  const text = commentText(c);
+  assert.match(text, /Payments DB failover/);
+  assert.match(text, /Step 3/);
+  assert.ok(text.includes(`https://site.example/wiki/spaces/SRE/pages/${pages['Payments DB failover']}`));
+  assert.match(text, /Fix: change it to pgbouncer-02/);
+  const rb = await get('Payments DB failover');
+  const f = rb.findings.find((x) => x.evidence.key === 'PAY-40');
+  assert.equal(f.evidence.source, 'jira-event');
+  assert.deepEqual(f.suggestion, { before: 'pgbouncer-01', after: 'pgbouncer-02', basis: 'rename' });
+});
+
+test('Jira Done: the same transition delivered again, or the item reopened and closed again, posts no second comment', async () => {
+  setIssue('PAY-41', 'Replace pgbouncer-01 with pgbouncer-02');
+  await onDone('PAY-41');
+  const again = await onDone('PAY-41');
+  assert.deepEqual([again.commented, again.reason], [false, 'already commented']);
+  setIssue('PAY-41', 'Replace pgbouncer-01 with pgbouncer-02', { category: 'indeterminate', status: 'In Progress' });
+  assert.equal((await onDone('PAY-41')).skipped, 'PAY-41 is not Done');
+  setIssue('PAY-41', 'Replace pgbouncer-01 with pgbouncer-02');
+  await onDone('PAY-41');
+  assert.equal(jiraSite.comments.length, 1);
+});
+
+test('Jira Done: no comment for a non-status update, an item that is not Done, an item without a change, or a change no step names', async () => {
+  setIssue('PAY-42', 'Replace pgbouncer-01 with pgbouncer-02', { category: 'indeterminate', status: 'In Progress' });
+  assert.equal((await onDone('PAY-42')).skipped, 'PAY-42 is not Done');
+  assert.equal((await index.onJiraIssueUpdated({ issue: { key: 'PAY-42' }, changelog: { items: [{ field: 'summary' }] } })).skipped, 'not a status change');
+  setIssue('PAY-43', 'Document pgbouncer-01 pool sizes');
+  assert.equal((await onDone('PAY-43')).reason, 'the summary names no change');
+  setIssue('PAY-44', 'Retire memcached-prod-9');
+  assert.equal((await onDone('PAY-44')).reason, 'no runbook step names it');
+  assert.equal(jiraSite.comments.length, 0);
+});
+
+test('Jira Done: an item finished before the runbook was last reviewed does not make it wrong', async () => {
+  setIssue('PAY-45', 'Replace pgbouncer-01 with pgbouncer-02', { resolved: '2020-01-01T00:00:00.000Z' });
+  assert.equal((await onDone('PAY-45')).reason, 'no runbook step names it');
+  assert.equal(jiraSite.comments.length, 0);
+});
+
+test('Jira Done: a failed comment is retried on the next delivery instead of being swallowed by the dedupe claim', async () => {
+  setIssue('PAY-46', 'Replace pgbouncer-01 with pgbouncer-02');
+  jiraSite.commentFails = 1;
+  await assert.rejects(onDone('PAY-46'), /Jira HTTP 500/);
+  assert.equal(jiraSite.comments.length, 0);
+  assert.equal((await onDone('PAY-46')).commented, true);
+  assert.equal(jiraSite.comments.length, 1);
+});
+
+test('Jira Done: the replacement named in the description reaches the comment and the Apply suggestion, which rewrites the page', async () => {
+  const description = { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Pool moved.' }] }, { type: 'bulletList', content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Replace pgbouncer-01 with `pgbouncer-07`.' }] }] }] }] };
+  setIssue('PAY-47', 'Retire pgbouncer-01', { description });
+  await onDone('PAY-47');
+  assert.match(commentText(jiraSite.comments[0]), /Fix: change it to pgbouncer-07/);
+  const id = pages['Payments DB failover'];
+  const f = (await get('Payments DB failover')).findings.find((x) => x.evidence.key === 'PAY-47');
+  assert.equal(f.suggestion.basis, 'rename');
+  assert.equal((await callAs(KAMAL, 'applyFinding', { pageId: id, findingId: f.id })).ok, true);
+  assert.match(textOf(site.pages.get(id).doc), /pgbouncer-07/);
+  assert.ok(!(await get('Payments DB failover')).findings.some((x) => x.evidence.key === 'PAY-47'));
+});
+
+test('Jira Done: an item of a project this space does not map is saved but never shown on its runbooks', async () => {
+  setIssue('OPS-9', 'Replace pgbouncer-01 with pgbouncer-02');
+  await onDone('OPS-9');
+  assert.ok(!(await get('Payments DB failover')).findings.some((x) => x.evidence.key === 'OPS-9'));
+});
+
+test('Jira Done: a work item the graph already returns is counted once, not again from its event copy', async () => {
+  for (const k of ['PAY-49', 'PAY-50']) { addWork(PROJECT_ID, k, `Tune ${k}`, { resolvedAt: NOWISO() }); setIssue(k, `Tune ${k}`); await onDone(k); }
+  const rb = await get('Payments DB failover');
+  assert.ok(!rulesOf(rb).includes('CHURN'), '12 + 2 graph items stay under the churn limit of 15');
 });

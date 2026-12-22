@@ -98,6 +98,14 @@ export function createStore({ kv, now = () => new Date(), idGen }) {
     async dropConfig(spaceKey) { await kv.delete(`config:${spaceKey}`); },
     async listConfigs() { return (await kv.queryPrefix('config:')).map((r) => ({ ...r.value, spaceKey: r.key.slice(7) })); },
 
+    // Done work items the Jira trigger saw. check() reads them beside the graph rows.
+    async saveJiraEvent(item) { await kv.set(`jiraevent:${item.key}`, item); },
+    async dropJiraEvent(key) { await kv.delete(`jiraevent:${key}`); },
+    async jiraEvents() { return (await kv.queryPrefix('jiraevent:')).map((r) => r.value); },
+    // One Jira comment per work item and set of wrong steps: create-if-absent.
+    async claimJiraComment(id) { return kv.claim(`jiracomment:${id}`, { at: iso() }); },
+    async releaseJiraComment(id) { await kv.delete(`jiracomment:${id}`); },
+
     async cacheRunbook(record) { await kv.set(`runbook:${record.pageId}`, record); return record; },
     async getCached(pageId) { return kv.get(`runbook:${pageId}`); },
     async listCached() { return (await kv.queryPrefix('runbook:')).map((r) => r.value); },

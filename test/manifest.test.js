@@ -53,7 +53,19 @@ test('app block: rovo metadata within limits, runtime, no licensing, no egress, 
   for (const needed of ['storage:app', 'read:page:confluence', 'write:page:confluence', 'read:graph:issue:jira', 'read:graph:user:atlassian', 'read:graph:team:atlassian', 'read:graph:page:confluence', 'write:space:confluence']) {
     assert.ok(scopes.includes(needed), needed);
   }
-  assert.ok(!scopes.some((s) => /jira-work|jira-user/.test(s)), 'Jira is read through the graph only; no Jira install needed');
+  for (const jiraScope of ['read:jira-work', 'write:jira-work']) assert.ok(scopes.includes(jiraScope), jiraScope);
+});
+
+test('the Done trigger listens to Jira work item updates and points at an exported handler', () => {
+  assert.equal(mod.trigger.length, 1);
+  assert.deepEqual(mod.trigger[0].events, ['avi:jira:updated:issue']);
+  const fn = mod.function.find((f) => f.key === mod.trigger[0].function);
+  assert.equal(fn.handler, 'index.onJiraIssueUpdated');
+});
+
+test('the agent description carries the product tagline within the rovo limit', () => {
+  assert.ok(m.app.rovo.description.startsWith('Finds the runbook step your last Jira change made wrong'));
+  assert.match(mod['rovo:agent'][0].description.replace(/\s+/g, ' '), /^Finds the runbook step your last Jira change made wrong, and the escalation contact who already left\./);
 });
 
 test('agent prompt names the tools and the never-say-safe rule', () => {

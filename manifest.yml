@@ -1,7 +1,15 @@
-# Still True: runbook truth for Confluence, checked against what shipped in Jira
-# and who is still on the team. Confluence-only app: Jira work is read through
-# Teamwork Graph (read:graph scopes), so no Jira install and no egress.
+# Still True: finds the runbook step your last Jira change made wrong, and the
+# escalation contact who already left. Installed on Confluence (byline, health
+# page, Rovo agent) and on Jira (a Done transition re-checks the runbooks and
+# comments on the work item). Work and team data come through Teamwork Graph
+# (read:graph scopes); no egress.
 modules:
+  trigger:
+    - key: still-true-jira-done
+      function: jiraDoneFn
+      events:
+        - avi:jira:updated:issue
+
   confluence:contentBylineItem:
     - key: still-true-byline
       title: Still True
@@ -26,8 +34,9 @@ modules:
   rovo:agent:
     - key: still-true-agent
       name: Still True
-      description: Checks Confluence runbooks against shipped Jira work and team
-        membership, quotes contradictions, proposes fixes for approval
+      description: Finds the runbook step your last Jira change made wrong, and the
+        escalation contact who already left. Quotes both sides and proposes
+        fixes for approval
       prompt: resource:agent-resource;prompts/agent-prompt.txt
       conversationStarters:
         - Which runbooks in SRE are stale?
@@ -126,6 +135,8 @@ modules:
       handler: index.listStaleRunbooks
     - key: proposeFixFn
       handler: index.proposeFix
+    - key: jiraDoneFn
+      handler: index.onJiraIssueUpdated
 
 resources:
   - key: byline
@@ -148,6 +159,9 @@ permissions:
     - write:label:confluence
     - read:content-details:confluence
     - search:confluence
+    # The Done trigger reads the work item and posts one comment on it.
+    - read:jira-work
+    - write:jira-work
     # Teamwork Graph reads (Preview, per object type; admin may toggle each).
     # A missing grant answers HTTP 200 with rows omitted, which Still True
     # reports as UNKNOWN rather than clean.
@@ -166,7 +180,7 @@ app:
     architecture: arm64
   rovo:
     tag: stilltru
-    description: Runbook truth checks against shipped Jira work and team membership
+    description: Finds the runbook step your last Jira change made wrong, and the escalation contact who left.
     keywords:
       - runbook
       - oncall

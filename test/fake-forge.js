@@ -162,7 +162,31 @@ async function requestTeamworkGraph(query, variables, operationName) {
 }
 
 const route = (s, ...v) => ({ value: s.reduce((a, p, i) => a + p + (i < v.length ? encodeURIComponent(v[i]) : ''), '') });
-const api = { asUser: () => ({ requestConfluence, requestTeamworkGraph }) };
+export const jiraSite = {
+  issues: new Map(), comments: [], calls: [], commentFails: 0,
+  reset() { this.issues.clear(); this.comments.length = 0; this.calls.length = 0; this.commentFails = 0; },
+};
+export const setIssue = (key, summary, { description = null, category = 'done', status = 'Done', resolved = new Date().toISOString() } = {}) =>
+  jiraSite.issues.set(key, { key, fields: { summary, description, status: { name: status, statusCategory: { key: category } }, resolutiondate: category === 'done' ? resolved : null } });
+async function requestJira(r, opts = {}) {
+  const url = r.value, method = opts.method || 'GET';
+  jiraSite.calls.push({ method, url, body: opts.body });
+  let m;
+  if (method === 'GET' && (m = /^\/rest\/api\/3\/issue\/([A-Z]+-\d+)\?fields=/.exec(url))) {
+    const i = jiraSite.issues.get(m[1]);
+    return i ? json(200, { ...i, id: '1', self: 'https://site.example/rest/api/3/issue/1' }) : json(404, {});
+  }
+  if (method === 'POST' && (m = /^\/rest\/api\/3\/issue\/([A-Z]+-\d+)\/comment$/.exec(url))) {
+    if (jiraSite.commentFails) { jiraSite.commentFails -= 1; return json(500, { message: 'jira down' }); }
+    const body = JSON.parse(opts.body).body;
+    assert.equal(body.type, 'doc'); assert.equal(body.version, 1);
+    jiraSite.comments.push({ key: m[1], body });
+    return json(201, { id: String(jiraSite.comments.length) });
+  }
+  throw new Error(`fake Jira has no route for ${method} ${url}`);
+}
+
+const api = { asUser: () => ({ requestConfluence, requestTeamworkGraph }), asApp: () => ({ requestConfluence, requestJira }) };
 mock.module('@forge/kvs', { namedExports: { kvs, WhereConditions } });
 mock.module('@forge/api', { defaultExport: api, namedExports: { route } });
 export const index = await import('../src/index.js');

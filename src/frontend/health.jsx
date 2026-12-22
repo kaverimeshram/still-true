@@ -38,8 +38,8 @@ function Runbooks({ demo }) {
 
   return (
     <Col>
-      {data.runbooks.some((r) => r.demo) ? <SectionMessage appearance="info" title="Some verdicts read the demo dataset"><Text>Runbooks marked demo read the PAY work items and SRE On-call team stored in Still True. Set up demo on the Demo tab reads live Jira and Teams data instead when a team linked to the space owns PAY. Reset demo removes the dataset.</Text></SectionMessage>
-      {data.runbooks.some((r) => !r.demo && r.dataSource === 'graph') ? <SectionMessage appearance="success" title="Live data"><Text>Verdicts without a demo mark read live Jira work items and Atlassian Teams membership through Teamwork Graph, as you.</Text></SectionMessage> : null} : null}
+      {data.runbooks.some((r) => r.demo) ? <SectionMessage appearance="info" title="Some verdicts read the demo dataset"><Text>Runbooks marked demo read the PAY work items and SRE On-call team stored in Still True. Set up demo on the Demo tab reads live Jira and Teams data instead when a team linked to the space owns PAY. Reset demo removes the dataset.</Text></SectionMessage> : null}
+      {data.runbooks.some((r) => !r.demo && r.dataSource === 'graph') ? <SectionMessage appearance="success" title="Live data"><Text>Verdicts without a demo mark read live Jira work items and Atlassian Teams membership through Teamwork Graph, as you.</Text></SectionMessage> : null}
       {graphSilent ? <SectionMessage appearance="warning" title="The graph was silent for some runbooks"><Stack space="space.100"><Text>Those runbooks show UNKNOWN, not TRUSTED.</Text>{adminSteps}</Stack></SectionMessage> : null}
       <Inline space="space.100" alignBlock="center">
         <Textfield placeholder="Space key, for example SRE (blank for all)" value={space} onChange={(e) => setSpace(e.target.value)} />

@@ -63,6 +63,22 @@ export function suggestionFor(token, summary, key, stepText = '', description = 
   return { before: token, after: `${token} [STALE per ${key}: update this step]`, basis: 'annotate' };
 }
 
+/** R1 for one step and one Done work item: the finding when the item's change names a token of the step, else null. */
+export function contradiction(step, w) {
+  const { subject } = splitChange(w.summary);
+  const t = step.tokens.find((tok) => hasToken(subject, tok.token));
+  if (!t) return null;
+  return {
+    rule: 'STEP_CONTRADICTED', severity: 'STALE',
+    step: { index: step.index, label: step.label, text: step.text },
+    token: t.token,
+    evidence: { kind: 'workItem', key: w.key, summary: w.summary, doneAt: w.resolvedAt, url: w.webUrl || null, source: w.source || null },
+    suggestion: suggestionFor(t.token, w.summary, w.key, step.text, w.description),
+  };
+}
+
+export const isChange = (summary, verbs = DEFAULTS.changeVerbs) => verbRegex(verbs).test(summary || '');
+
 export const findingId = (f) => hashObject({
   rule: f.rule, step: f.step?.index ?? null,
   key: f.evidence.key || f.evidence.accountId || f.evidence.id || f.evidence.read || null,
@@ -113,17 +129,10 @@ export function evaluate({ page, parsed, facts, config = {}, flags = [], dismiss
     for (const step of parsed.steps) {
       const seen = new Set();
       for (const w of changers) {
-        const { subject } = splitChange(w.summary);
-        const t = step.tokens.find((tok) => hasToken(subject, tok.token));
-        if (!t || seen.has(w.key)) continue;
+        const f = contradiction(step, w);
+        if (!f || seen.has(w.key)) continue;
         seen.add(w.key);
-        findings.push({
-          rule: 'STEP_CONTRADICTED', severity: 'STALE',
-          step: { index: step.index, label: step.label, text: step.text },
-          token: t.token,
-          evidence: { kind: 'workItem', key: w.key, summary: w.summary, doneAt: w.resolvedAt, url: w.webUrl || null, source: w.source || null },
-          suggestion: suggestionFor(t.token, w.summary, w.key, step.text, w.description),
-        });
+        findings.push(f);
       }
     }
     // R5 CHURN

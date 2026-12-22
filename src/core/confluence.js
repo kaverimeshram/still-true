@@ -1,4 +1,4 @@
-// Confluence REST wrappers. Every call runs as the viewing user (asUser), so
+// Confluence REST wrappers. Every UI call runs as the viewing user (asUser), so
 // page text, labels and edits obey that user's own permissions. v2 for pages
 // and spaces; the v1 content search is the only endpoint that filters by label.
 import api, { route } from '@forge/api';
@@ -9,8 +9,9 @@ export class ConfluenceError extends Error {
 
 const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
 
+export const createConfluence = (principal) => {
 async function call(path, options = {}) {
-  const response = await api.asUser().requestConfluence(path, { headers: JSON_HEADERS, ...options });
+  const response = await principal().requestConfluence(path, { headers: JSON_HEADERS, ...options });
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
     console.error(`Confluence ${options.method || 'GET'} ${String(path.value ?? path).split('?')[0]} answered ${response.status}: ${detail.slice(0, 300)}`);
@@ -19,7 +20,7 @@ async function call(path, options = {}) {
   return response.status === 204 ? null : response.json();
 }
 
-export const confluence = {
+const confluence = {
   async getPage(id) {
     const p = await call(route`/wiki/api/v2/pages/${id}?body-format=atlas_doc_format`);
     const raw = p.body?.atlas_doc_format?.value;
@@ -96,3 +97,9 @@ export const confluence = {
 
   async deletePage(id) { await call(route`/wiki/api/v2/pages/${id}`, { method: 'DELETE' }); },
 };
+return confluence;
+};
+
+export const confluence = createConfluence(() => api.asUser());
+// The Jira trigger has no viewer: it reads runbooks as the app.
+export const confluenceAsApp = createConfluence(() => api.asApp());

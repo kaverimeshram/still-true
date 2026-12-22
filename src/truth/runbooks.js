@@ -37,7 +37,11 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
       graph.owners(ctx.cloudId, pageId).then((r) => ['owners', r]),
     ]));
     const source = demo ? 'demo' : 'graph';
-    const { workItems, members, owners } = { ...facts, workItems: { ...facts.workItems, rows: (facts.workItems.rows || []).map((w) => ({ ...w, source })) }, members: { ...facts.members, source } };
+    // Done items the Jira trigger saw join the rows of a mapped project the graph has not returned (yet).
+    const mapped = new Set(config.jiraProjects.map((x) => x.key).filter(Boolean));
+    const seen = new Set((facts.workItems.rows || []).map((w) => w.key));
+    const events = facts.workItems.status === 'ok' ? (await store.jiraEvents()).filter((e) => mapped.has(e.key.split('-')[0]) && !seen.has(e.key)) : [];
+    const { workItems, members, owners } = { ...facts, workItems: { ...facts.workItems, rows: [...(facts.workItems.rows || []).map((w) => ({ ...w, source })), ...events] }, members: { ...facts.members, source } };
     const result = evaluate({
       page, parsed, facts: { workItems, members, owners }, config,
       flags: await store.flagsFor(pageId), dismissed: await store.dismissedFor(pageId, page.version),

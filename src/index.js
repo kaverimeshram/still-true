@@ -15,9 +15,11 @@
 import ResolverModule from '@forge/resolver';
 import api from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
-import { confluence } from './core/confluence.js';
+import { confluence, confluenceAsApp } from './core/confluence.js';
+import { jira } from './core/jira.js';
 import { createStore } from './core/store.js';
 import { createRunbooks } from './truth/runbooks.js';
+import { createJiraTrigger } from './truth/jiraTrigger.js';
 
 // KVS adapter. getMany() returns 10 by default and 100 at most, with
 // nextCursor: page through it so nothing past the first page is dropped.
@@ -53,6 +55,9 @@ const store = createStore({ kv });
 // The third argument must name the operation inside the query document.
 const twg = (query, variables) => api.asUser().requestTeamworkGraph(query, variables, /query\s+(\w+)/.exec(query)?.[1]);
 const runbooks = createRunbooks({ confluence, twg, store });
+const onIssueUpdated = createJiraTrigger({ confluence: confluenceAsApp, jira, store });
+/** avi:jira:updated:issue. Throws on a failed Jira or Confluence call so Forge logs it. */
+export const onJiraIssueUpdated = (event) => onIssueUpdated(event).catch((e) => { console.error(`Jira trigger failed for ${event?.issue?.key}: ${e.message}`); throw e; });
 
 // Forge bundles "type": "module" sources as strict ESM, where the default
 // import of this CJS package is module.exports, not the class.
