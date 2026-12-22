@@ -101,9 +101,22 @@ test('apply suggestion: page version bumps, only that token changes, fix-applied
   assert.equal(after.reviewedAt, before.reviewedAt, 'applying a fix is not a review');
   assert.equal(after.reviewedSource, 'page-property');
   assert.equal(after.findings.length, 0);
+  assert.equal(after.verdict, 'TRUSTED', 're-check after the rewrite returns TRUSTED');
   const put = putCalls()[0];
   assert.equal(JSON.parse(put.body).version.number, 2);
   assert.match(JSON.parse(put.body).version.message, /letsencrypt-staging -> acm-prod/);
+});
+
+test('apply suggestion on a dashboard rename rewrites the multi-word name; that evidence leaves the findings and the others stay', async () => {
+  const id = pages['Payments DB failover'];
+  const f = (await get('Payments DB failover')).findings.find((x) => x.evidence.key === 'PAY-2');
+  assert.equal((await callAs(KAMAL, 'applyFinding', { pageId: id, findingId: f.id })).ok, true);
+  const text = textOf(site.pages.get(id).doc);
+  assert.match(text, /Watch the dashboard svc-payments-consumer/);
+  assert.ok(!/Payments Worker Health/.test(text));
+  const after = await get('Payments DB failover');
+  assert.ok(!after.findings.some((x) => x.evidence.key === 'PAY-2'));
+  assert.ok(after.findings.some((x) => x.evidence.key === 'PAY-1'));
 });
 
 test('apply is refused when the page changed, the finding is gone, or the user cannot edit; nothing is written', async () => {
@@ -364,7 +377,9 @@ const runbooksOf = async () => Object.fromEntries((await callAs(KAMAL, 'listRunb
 test('demo: on a bare site one click creates the SRE space, six labelled pages and the dataset, and reads them without any graph call', async () => {
   bare();
   const r = await callAs(KAMAL, 'setupDemo', {});
-  assert.deepEqual([r.ok, r.space, r.createdSpace, r.created.length, r.reused.length, r.project, r.team], [true, 'SRE', true, 6, 0, 'PAY', 'SRE On-call (demo data)']);
+  assert.deepEqual([r.ok, r.source, r.space, r.createdSpace, r.created.length, r.reused.length, r.project, r.team], [true, 'demo', 'SRE', true, 6, 0, 'PAY', 'SRE On-call (demo data)']);
+  assert.match(r.reason, /No team is linked/);
+  graphSite.calls.length = 0;
   assert.ok(site.spaces.has('SRE'));
   assert.equal(site.pages.size, 6);
   assert.ok([...site.pages.values()].every((p) => p.labels.has('runbook')));
@@ -380,6 +395,35 @@ test('demo: on a bare site one click creates the SRE space, six labelled pages a
   const esc = pay.findings.find((f) => f.rule === 'ESCALATION_GONE');
   assert.equal(esc.evidence.accountId, KAMAL);
   assert.equal(esc.evidence.team, 'SRE On-call (demo data)');
+  assert.equal(esc.evidence.source, 'demo');
+  assert.equal(rename.evidence.source, 'demo');
+  assert.equal(pay.dataSource, 'demo');
+});
+
+test('live first: where a team linked to the space owns a readable PAY project, Set up reads live Jira and Teams data and stores no dataset', async () => {
+  await world({ settings: false });
+  const r = await callAs(KAMAL, 'setupDemo', {});
+  assert.deepEqual([r.ok, r.source, r.project, r.team, r.reason], [true, 'live', 'PAY', 'SRE On-call', undefined]);
+  assert.equal(mem._map.has('demo:data'), false);
+  const cfg = (await callAs(KAMAL, 'getSettings', { spaceKey: 'SRE' })).config;
+  assert.equal(cfg.demo, undefined);
+  assert.deepEqual(cfg.jiraProjects, [{ ari: ari.project(PROJECT_ID), key: 'PAY' }]);
+  const rb = await get('Payments DB failover');
+  assert.equal(rb.demo, false);
+  assert.equal(rb.dataSource, 'graph');
+  assert.equal(rb.verdict, 'STALE');
+  const dash = rb.findings.find((f) => f.evidence.key === 'PAY-2');
+  assert.equal(dash.evidence.source, 'graph');
+  assert.equal(rb.findings.find((f) => f.rule === 'ESCALATION_GONE').evidence.source, 'graph');
+});
+
+test('live first: a linked team whose PAY project answers no work items falls back to the stored dataset and says why', async () => {
+  await world({ settings: false });
+  graphSite.projects.get(ari.project(PROJECT_ID)).items.length = 0;
+  const r = await callAs(KAMAL, 'setupDemo', {});
+  assert.deepEqual([r.ok, r.source], [true, 'demo']);
+  assert.match(r.reason, /readable PAY project/);
+  assert.equal((await get('Payments DB failover')).demo, true);
 });
 
 test('demo: pages the search index has not caught up with are listed at once, and a second Set up does not duplicate them', async () => {
@@ -425,6 +469,7 @@ test('demo: apply suggestion, receipt and the byline work on demo data exactly a
 
 test('demo: running it twice reuses the pages; Reset removes pages and dataset and restores the settings the space had before', async () => {
   await world();
+  graphSite.silent.add('spacesByAtlassianTeam');
   const live = await callAs(KAMAL, 'listConfigs');
   const first = await callAs(KAMAL, 'setupDemo', {});
   assert.deepEqual([first.ok, first.createdSpace, first.created.length, first.reused.length], [true, false, 0, 6]);
@@ -480,12 +525,14 @@ test('demo: only a space admin can Reset', async () => {
 
 test('demo: saving real settings switches the space to live reads; a lost dataset reads UNKNOWN, never TRUSTED', async () => {
   await world({ settings: false });
+  graphSite.silent.add('spacesByAtlassianTeam');
   await callAs(KAMAL, 'setupDemo', {});
   mem._map.delete('demo:data');
   const lost = await runbooksOf();
   assert.ok(Object.values(lost).every((x) => x.verdict === 'UNKNOWN' && /demo dataset is missing/.test(x.findings[0].evidence.detail)));
   await callAs(KAMAL, 'setupDemo', {});
   graphSite.calls.length = 0;
+  graphSite.silent.delete('spacesByAtlassianTeam');
   assert.equal((await configure()).ok, true);
   const live = await runbooksOf();
   assert.ok(graphSite.calls.length > 0);

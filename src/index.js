@@ -124,7 +124,7 @@ const quote = (f) => ({
 const summary = (r) => ({
   pageId: r.pageId, title: r.title, space: r.spaceKey, verdict: r.verdict, label: r.label,
   reviewedAt: r.reviewedAt, reviewedSource: r.reviewedSource, checkedAt: r.computedAt,
-  ...(r.demo ? { dataSource: 'Labelled demo dataset stored in Still True (PAY work items and the SRE On-call team), not live Jira or Teams data.' } : {}),
+  dataSource: r.demo ? 'Labelled demo dataset stored in Still True (PAY work items and the SRE On-call team), not live Jira or Teams data.' : 'Live Jira work items and Atlassian Teams membership read through Teamwork Graph.',
   findings: r.findings.map(quote),
 });
 

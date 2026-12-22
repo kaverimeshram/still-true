@@ -160,6 +160,20 @@ test('suggestionFor: replace A with B, and annotate when nothing says what repla
   assert.equal(suggestionFor('redis-old', 'Retire redis-old', 'PAY-1').basis, 'annotate');
 });
 
+test('suggestionFor: "A -> B" in the summary, and "replace A with B" in the description, rewrite; a vague description does not', () => {
+  assert.deepEqual(suggestionFor('pgbouncer-01', 'Pool host pgbouncer-01 -> pgbouncer-02', 'PAY-9'), { before: 'pgbouncer-01', after: 'pgbouncer-02', basis: 'rename' });
+  assert.deepEqual(suggestionFor('redis-old', 'Retire redis-old', 'PAY-9', '', 'Cutover done.\n- Replace redis-old with `redis-new`.'), { before: 'redis-old', after: 'redis-new', basis: 'rename' });
+  assert.equal(suggestionFor('redis-old', 'Retire redis-old', 'PAY-9', '', 'Replace redis-old with whatever the platform team picks next quarter').basis, 'annotate');
+  assert.equal(suggestionFor('redis-old', 'Retire redis-old', 'PAY-9', '', 'Replace redis-other with redis-new').basis, 'annotate');
+});
+
+test('R1 passes the work item description to the suggestion and keeps its source on the evidence', () => {
+  const r = run({ facts: { workItems: ok([{ ...work('PAY-8', 'Retire pgbouncer-01', AFTER), description: 'Rename pgbouncer-01 to pgbouncer-02 everywhere.', source: 'jira-event' }]) } });
+  const f = r.findings.find((x) => x.rule === 'STEP_CONTRADICTED');
+  assert.deepEqual(f.suggestion, { before: 'pgbouncer-01', after: 'pgbouncer-02', basis: 'rename' });
+  assert.equal(f.evidence.source, 'jira-event');
+});
+
 test('must-fail: the replacement name inside "Rename A to B" does not contradict a page that already says B', () => {
   const afterRename = parsePage(doc(H(2, 'Procedure'), OL([T('Watch '), code('svc-payments-consumer'), T('.')])));
   const r = run({ parsed: afterRename, facts: { workItems: ok([work('PAY-2', 'Rename Payments Worker Health dashboard to svc-payments-consumer', AFTER), work('PAY-3', 'Migrate traffic to svc-payments-consumer', AFTER)]) } });

@@ -26,6 +26,7 @@ const SPLITS = [
   /\bfrom\s+(.+?)\s+to\s+(.+)$/i,
   /\breplac\w*\s+(.+?)\s+with\s+(.+)$/i,
   /\b(?:migrat|mov|switch|repoint)\w*\s+(.+?)\s+to\s+(.+)$/i,
+  /^(.+?)\s*(?:->|=>|\u2192)\s*(.+)$/,
 ];
 
 /** "Rename A to B", "Migrate from A to B", "Replace A with B": subject is A, target is B. Otherwise the whole summary is the subject. */
@@ -37,8 +38,26 @@ export function splitChange(summary) {
   return { subject: summary, target: null };
 }
 
-export function suggestionFor(token, summary, key, stepText = '') {
+const IDENT = /^[A-Za-z0-9]+(?:[-_.][A-Za-z0-9]+)+$/;
+const bare = (s) => s.trim().replace(/^[`'"]+|[`'"]+$/g, '');
+
+/**
+ * What replaced `token`: the summary first, then description lines. A description line only
+ * counts when it names the token on its left side and an identifier (a-b, a.b, a_b) first on its right.
+ */
+function replacementFor(token, summary, description) {
   const { target } = splitChange(summary);
+  if (target) return bare(target);
+  for (const line of String(description || '').split(/\r?\n/)) {
+    const c = splitChange(line.replace(/^\s*[-*>\u2022]+\s*/, ''));
+    const t = c.target && bare(c.target.split(/\s+/)[0]).replace(/[.,;:]+$/, '');
+    if (t && IDENT.test(t) && hasToken(c.subject, token)) return t;
+  }
+  return null;
+}
+
+export function suggestionFor(token, summary, key, stepText = '', description = '') {
+  const target = replacementFor(token, summary, description);
   if (target && target.toLowerCase() !== token.toLowerCase()) return { before: token, after: target, basis: 'rename' };
   if (stepText.includes(`[STALE per ${key}`)) return null;
   return { before: token, after: `${token} [STALE per ${key}: update this step]`, basis: 'annotate' };
@@ -102,8 +121,8 @@ export function evaluate({ page, parsed, facts, config = {}, flags = [], dismiss
           rule: 'STEP_CONTRADICTED', severity: 'STALE',
           step: { index: step.index, label: step.label, text: step.text },
           token: t.token,
-          evidence: { kind: 'workItem', key: w.key, summary: w.summary, doneAt: w.resolvedAt, url: w.webUrl || null },
-          suggestion: suggestionFor(t.token, w.summary, w.key, step.text),
+          evidence: { kind: 'workItem', key: w.key, summary: w.summary, doneAt: w.resolvedAt, url: w.webUrl || null, source: w.source || null },
+          suggestion: suggestionFor(t.token, w.summary, w.key, step.text, w.description),
         });
       }
     }
@@ -121,7 +140,7 @@ export function evaluate({ page, parsed, facts, config = {}, flags = [], dismiss
       findings.push({
         rule: 'ESCALATION_GONE', severity: 'STALE',
         step: { index: null, label: 'Escalation', text: person.name ? `@${person.name}` : person.accountId },
-        evidence: { kind: 'user', accountId: person.accountId, name: person.name, team: members.teamName || config.owningTeamName || 'the owning team' },
+        evidence: { kind: 'user', accountId: person.accountId, name: person.name, team: members.teamName || config.owningTeamName || 'the owning team', source: members.source || null },
       });
     }
   }

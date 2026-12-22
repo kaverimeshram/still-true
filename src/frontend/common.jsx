@@ -37,12 +37,19 @@ export const RULE_TITLE = {
   UNKNOWN: 'Could not check',
 };
 
+export const SOURCE_LABEL = {
+  graph: 'live Jira via Teamwork Graph',
+  'jira-event': 'live Jira event',
+  demo: 'demo dataset stored in Still True',
+};
+const via = (e) => (SOURCE_LABEL[e.source] ? ` [source: ${SOURCE_LABEL[e.source]}]` : '');
+
 /** Right-hand quote: what shipped, who left, who flagged. */
 export function evidenceText(f) {
   const e = f.evidence;
   switch (f.rule) {
-    case 'STEP_CONTRADICTED': return `${e.key} "${safeText(e.summary)}" done ${day(e.doneAt)}`;
-    case 'ESCALATION_GONE': return `${safeText(e.name || e.accountId)} is not a member of ${safeText(e.team)}`;
+    case 'STEP_CONTRADICTED': return `${e.key} "${safeText(e.summary)}" done ${day(e.doneAt)}${via(e)}`;
+    case 'ESCALATION_GONE': return `${safeText(e.name || e.accountId)} is not a member of ${safeText(e.team)}${via({ source: e.source === 'graph' ? 'graph' : e.source })}`;
     case 'RESPONDER_FLAG': return `"${safeText(e.note)}" flagged ${day(e.at)} by ${safeText(e.accountId)}`;
     case 'OWNER_GONE': return `Page owner(s) ${safeText((e.owners || []).join(', ') || 'none')} not in ${safeText(e.team)}`;
     case 'CHURN': return `${e.count} work items finished since ${day(e.since)} (limit ${e.threshold}): ${e.top.join(', ')}`;
@@ -80,7 +87,12 @@ export function FindingBody({ f }) {
           </Box>
         </Inline>
       )}
-      {f.suggestion ? <Text>Suggested change: <Code>{safeText(f.suggestion.before)}</Code> to <Code>{safeText(f.suggestion.after)}</Code></Text> : null}
+      {f.suggestion?.basis === 'rename' ? (
+        <Text>Apply rewrites <Code>{safeText(f.suggestion.before)}</Code> to <Code>{safeText(f.suggestion.after)}</Code> in this step, as {safeText(f.evidence.key)} says, and saves a new page version with a receipt.</Text>
+      ) : null}
+      {f.suggestion?.basis === 'annotate' ? (
+        <Text>{safeText(f.evidence.key)} names no replacement for <Code>{safeText(f.suggestion.before)}</Code>, so Apply marks the step instead of rewriting it: <Code>{safeText(f.suggestion.after)}</Code>. A person then writes the real change.</Text>
+      ) : null}
     </Stack>
   );
 }

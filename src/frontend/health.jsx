@@ -38,7 +38,8 @@ function Runbooks({ demo }) {
 
   return (
     <Col>
-      {data.runbooks.some((r) => r.demo) ? <SectionMessage appearance="info" title="Demo data"><Text>The PAY work items and the SRE On-call team behind these verdicts are a labelled demo dataset stored in Still True. The same rules read live Jira and Teams data in any space you map in Settings. Reset demo on the Demo tab removes it.</Text></SectionMessage> : null}
+      {data.runbooks.some((r) => r.demo) ? <SectionMessage appearance="info" title="Some verdicts read the demo dataset"><Text>Runbooks marked demo read the PAY work items and SRE On-call team stored in Still True. Set up demo on the Demo tab reads live Jira and Teams data instead when a team linked to the space owns PAY. Reset demo removes the dataset.</Text></SectionMessage>
+      {data.runbooks.some((r) => !r.demo && r.dataSource === 'graph') ? <SectionMessage appearance="success" title="Live data"><Text>Verdicts without a demo mark read live Jira work items and Atlassian Teams membership through Teamwork Graph, as you.</Text></SectionMessage> : null} : null}
       {graphSilent ? <SectionMessage appearance="warning" title="The graph was silent for some runbooks"><Stack space="space.100"><Text>Those runbooks show UNKNOWN, not TRUSTED.</Text>{adminSteps}</Stack></SectionMessage> : null}
       <Inline space="space.100" alignBlock="center">
         <Textfield placeholder="Space key, for example SRE (blank for all)" value={space} onChange={(e) => setSpace(e.target.value)} />
@@ -198,7 +199,7 @@ function Receipts() {
 function Demo({ demo }) {
   return (
     <Col>
-      <Text>One click sets up everything a first look needs, no Jira project, team or ids to enter: the SRE space (created if the site has none), six fictional runbooks labelled DEMO DATA, a PAY project with 30 work items (14 Done) and an SRE On-call team. The demo dataset is stored in Still True and read by the same rules that read live Jira and Teams data, so four runbooks show STALE and two TRUSTED straight away.</Text>
+      <Text>One click sets up everything a first look needs: the SRE space (created if the site has none) and six runbooks labelled DEMO DATA. Where a team linked to the space owns the PAY project, the runbooks read live Jira work items and Teams membership through Teamwork Graph. A site that has neither gets the stored dataset (a PAY project with 30 work items, 14 Done, and an SRE On-call team), read by the same rules, so four runbooks show STALE and two TRUSTED straight away.</Text>
       <Inline space="space.100">
         <Button appearance="primary" isDisabled={demo.busy} onClick={demo.setup}>Set up demo</Button>
         <Button isDisabled={demo.busy} onClick={demo.reset}>Reset demo</Button>
@@ -222,7 +223,7 @@ const App = () => {
   };
   const demo = {
     busy,
-    setup: () => run('setupDemo', (r) => `Demo ready in space ${r.space}${r.createdSpace ? ' (created)' : ''}: ${r.created.length} runbook(s) created, ${r.reused.length} reused, Jira project ${r.project} and team ${r.team} loaded as labelled demo data. Open the Runbooks tab.`),
+    setup: () => run('setupDemo', (r) => `Demo ready in space ${r.space}${r.createdSpace ? ' (created)' : ''}: ${r.created.length} runbook(s) created, ${r.reused.length} reused. ${r.source === 'live' ? `Reading live Jira project ${r.project} and team ${r.team} through Teamwork Graph.` : `Reading the demo dataset stored in Still True (${r.reason}).`} Open the Runbooks tab.`),
     reset: () => run('purgeDemo', (r) => `Removed ${r.removed.length} demo page(s) and the demo dataset. Receipts stay in the chain.`),
   };
   return (

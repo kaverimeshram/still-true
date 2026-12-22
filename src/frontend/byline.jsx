@@ -59,7 +59,11 @@ const App = () => {
         Checked just now as you. Last reviewed {day(rb.reviewedAt)} ({rb.reviewedSource}), page version {rb.pageVersion}.
         {rb.projects?.length ? ` Jira: ${rb.projects.map(safeText).join(', ')}.` : ''}
       </Text>
-      {rb.demo ? <SectionMessage appearance="info"><Text>Demo data: the PAY work items and the SRE On-call team quoted here are a labelled demo dataset stored in Still True. The same rules read live Jira and Teams data elsewhere.</Text></SectionMessage> : null}
+      <SectionMessage appearance="info">
+        <Text>{rb.demo
+          ? 'Source: demo dataset stored in Still True (PAY work items and the SRE On-call team). Runbook Health, Demo tab, Set up demo reads live Jira and Teams data instead when the site has a team linked to this space that owns PAY.'
+          : 'Source: live Jira work items and Atlassian Teams membership, read through Teamwork Graph as you.'}</Text>
+      </SectionMessage>
       {notice ? <SectionMessage appearance={notice.appearance}><Text>{safeText(notice.text)}</Text></SectionMessage> : null}
 
       {mode === 'main' && (

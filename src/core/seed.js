@@ -8,6 +8,7 @@
 import { buildPlan } from '../../seed/jira-plan.mjs';
 
 export const DEMO_LABEL = 'runbook';
+export const DEMO_PROJECT_KEY = 'PAY';
 export const DEMO_SPACE = { key: 'SRE', name: 'SRE Runbooks (demo)' };
 export const DEMO_BANNER = 'DEMO DATA (Still True): fictional runbook for the demo workspace.';
 
@@ -113,7 +114,7 @@ const DEMO_TEAM_MEMBERS = [
  * Rows carry the exact shape createGraph() returns, so the engine cannot tell them from live reads.
  */
 export function buildDemoData({ now = Date.now(), spaceKey = DEMO_SPACE.key, previousConfig = null } = {}) {
-  const project = { ari: 'demo:project/PAY', key: 'PAY', name: 'Payments (demo data)' };
+  const project = { ari: 'demo:project/PAY', key: DEMO_PROJECT_KEY, name: 'Payments (demo data)' };
   const workItems = buildPlan().map((p, i) => ({
     key: `PAY-${i + 1}`, summary: p.summary, statusName: p.done ? 'Done' : 'To Do', statusCategory: p.done ? 'done' : 'new',
     resolvedAt: p.done ? new Date(now - (i + 1) * HOUR).toISOString() : null, webUrl: null,

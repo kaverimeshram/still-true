@@ -4,7 +4,7 @@
 // every state change writes a receipt.
 import { hashObject } from '../core/hash.js';
 import { ConfluenceError } from '../core/confluence.js';
-import { buildDemoData, buildDemoRunbooks, demoFacts, DEMO_LABEL, DEMO_SPACE } from '../core/seed.js';
+import { DEMO_PROJECT_KEY, buildDemoData, buildDemoRunbooks, demoFacts, DEMO_LABEL, DEMO_SPACE } from '../core/seed.js';
 import { hasToken, parsePage, replaceInStep } from './adf.js';
 import { evaluate, verdictLabel } from './engine.js';
 import { createGraph, isAri, projectAri, spaceAri } from './graph.js';
@@ -31,11 +31,13 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
     const demo = config.demo ? await store.demoData() : null;
     if (config.demo && !demo) throw new Error('The demo dataset is missing. Press Set up demo on Runbook Health to restore it.');
     const graph = createGraph({ request: twg, cache: ctx.graphCache });
-    const { workItems, members, owners } = demo ? demoFacts(demo) : Object.fromEntries(await Promise.all([
+    const facts = demo ? demoFacts(demo) : Object.fromEntries(await Promise.all([
       graph.workItems(config.jiraProjects.map((x) => x.ari)).then((r) => ['workItems', r]),
       graph.members(config.owningTeamAri, config.owningTeamName).then((r) => ['members', r]),
       graph.owners(ctx.cloudId, pageId).then((r) => ['owners', r]),
     ]));
+    const source = demo ? 'demo' : 'graph';
+    const { workItems, members, owners } = { ...facts, workItems: { ...facts.workItems, rows: (facts.workItems.rows || []).map((w) => ({ ...w, source })) }, members: { ...facts.members, source } };
     const result = evaluate({
       page, parsed, facts: { workItems, members, owners }, config,
       flags: await store.flagsFor(pageId), dismissed: await store.dismissedFor(pageId, page.version),
@@ -46,7 +48,7 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
       verdict: result.verdict, label: verdictLabel(result), staleCount: result.staleCount,
       reviewedAt: result.reviewedAt, reviewedSource: result.reviewedSource,
       findings: result.findings, dismissed: result.dismissed,
-      demo: !!demo,
+      demo: !!demo, dataSource: source,
       owners: owners.rows.map((o) => o.name || o.accountId),
       projects: config.jiraProjects.map((x) => (x.key || `project ${x.ari.split('/').pop()}`) + (demo ? ' (demo data)' : '')),
       steps: parsed.steps.map((s) => ({ index: s.index, label: s.label, text: s.text })),
@@ -120,6 +122,21 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
         ? 'The page was edited while you were applying this. Re-check it and apply again.'
         : e instanceof ConfluenceError && e.status === 403 ? 'You do not have permission to edit this page.' : e.message);
     }
+  }
+
+  async function discoverLive(space, previous, ctx) {
+    const graph = createGraph({ request: twg, cache: new Map() });
+    const linked = await graph.teamsForSpace(spaceAri(ctx.cloudId, space.id));
+    const teams = linked.rows.slice(0, 5);
+    if (previous?.owningTeamAri && !teams.some((t) => t.ari === previous.owningTeamAri)) teams.push({ ari: previous.owningTeamAri, name: previous.owningTeamName });
+    if (!teams.length) return { found: null, reason: `No team is linked to space ${space.key} in Atlassian Teams (teams read ${linked.status}).` };
+    for (const team of teams) {
+      const project = (await graph.jiraProjectsForTeam(team.ari)).rows.find((p) => p.key === DEMO_PROJECT_KEY);
+      if (!project) continue;
+      const [work, members] = await Promise.all([graph.workItems([project.ari]), graph.members(team.ari, team.name)]);
+      if (work.status === 'ok' && work.rows.length && members.status === 'ok' && members.rows.length) return { found: { team, project } };
+    }
+    return { found: null, reason: `No team linked to space ${space.key} owns a readable ${DEMO_PROJECT_KEY} project.` };
   }
 
   return {
@@ -241,6 +258,8 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
     },
 
     // --- demo -------------------------------------------------------------
+    // Live first: when a team linked to this space owns the PAY project and both reads answer with rows, the
+    // runbooks read live Jira and Teams data. The stored dataset seeds only sites that cannot answer.
     // One click: the SRE space (created when absent), six labelled runbook pages, and the
     // demo dataset (PAY work, SRE On-call team) that the space then reads in place of Teamwork Graph.
     async setupDemo(_, ctx) {
@@ -266,11 +285,19 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
       }));
       await store.setDemoPages(tracked);
       const current = await store.rawConfig(space.key);
+      const live = await discoverLive(space, current?.demo ? (await store.demoData())?.previousConfig : current, ctx);
+      if (live.found) {
+        if (!current || current.demo) {
+          await store.saveConfig(space.key, { jiraProjects: [{ ari: live.found.project.ari, key: live.found.project.key }], owningTeamAri: live.found.team.ari, owningTeamName: live.found.team.name });
+        }
+        await store.clearDemoData();
+        return { ok: true, source: 'live', space: space.key, createdSpace, created, reused, project: live.found.project.key, team: live.found.team.name };
+      }
       const previous = (await store.demoData())?.previousConfig ?? (current?.demo ? null : current);
       const data = buildDemoData({ now: nowMs, spaceKey: space.key, previousConfig: previous });
       await store.setDemoData(data);
       await store.saveConfig(space.key, { jiraProjects: [{ ari: data.project.ari, key: data.project.key }], owningTeamAri: data.team.ari, owningTeamName: data.team.name, demo: true });
-      return { ok: true, space: space.key, createdSpace, created, reused, project: data.project.key, team: data.team.name };
+      return { ok: true, source: 'demo', reason: live.reason, space: space.key, createdSpace, created, reused, project: data.project.key, team: data.team.name };
     },
 
     async purgeDemo(_, ctx) {
