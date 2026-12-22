@@ -415,3 +415,20 @@ test('removal findings annotate the step instead of guessing a replacement; the 
   const verified = await callAs(KAMAL, 'markVerified', { pageId: id, confirmed: true });
   assert.equal(verified.runbook.verdict, 'TRUSTED');
 });
+
+test('byline popup path with only what the UI sends: page comes from the context, never the payload', async () => {
+  const ext = { content: { id: pages['Payments DB failover'] } };
+  const rb = (await callAs(KAMAL, 'getRunbook', {}, ext)).runbook;
+  const dash = rb.findings.find((f) => f.evidence.key === 'PAY-2');
+  assert.equal((await callAs(KAMAL, 'applyFinding', { findingId: dash.id }, ext)).ok, true);
+  const flagged = await callAs(SAKIB, 'flagStep', { stepIndex: 1, note: 'page owner on leave' }, ext);
+  assert.equal(flagged.ok, true);
+  const esc = flagged.runbook.findings.find((f) => f.rule === 'ESCALATION_GONE');
+  assert.equal((await callAs(KAMAL, 'dismissFinding', { findingId: esc.id, reason: 'Priya covers until January' }, ext)).ok, true);
+  const proposed = await index.proposeFix({ pageId: ext.content.id, stepIndex: 3, before: 'pgbouncer-01', after: 'pgbouncer-03' }, { accountId: KAMAL, cloudId: CLOUD });
+  assert.equal((await callAs(KAMAL, 'decideProposal', { proposalId: proposed.proposalId, decision: 'reject' }, ext)).ok, true);
+  const done = await callAs(KAMAL, 'markVerified', { confirmed: true }, ext);
+  assert.equal(done.ok, true);
+  assert.equal(done.runbook.verdict, 'TRUSTED');
+  assert.deepEqual((await callAs(KAMAL, 'verifyReceipts')).ok, true);
+});

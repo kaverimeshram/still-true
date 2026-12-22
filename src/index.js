@@ -72,22 +72,21 @@ const pageIdOf = (context, payload) => {
 const guard = (fn) => async (req) => {
   try { return await fn(req); } catch (e) { return { ok: false, errors: [e.message || 'request failed'] }; }
 };
-const define = (name, fn) => resolver.define(name, guard(fn));
 
-define('getRunbook', async ({ payload, context }) => ({ ok: true, runbook: await runbooks.view(pageIdOf(context, payload), ctxOf(context, payload)) }));
-define('listRunbooks', async ({ payload, context }) => ({ ok: true, ...(await runbooks.list({ spaceKey: payload?.spaceKey || undefined }, ctxOf(context, payload))) }));
-define('applyFinding', async ({ payload, context }) => runbooks.applyFinding({ pageId: pageIdOf(context, payload), findingId: String(payload?.findingId || '') }, ctxOf(context, payload)));
-define('decideProposal', async ({ payload, context }) => runbooks.decide({ proposalId: String(payload?.proposalId || ''), decision: payload?.decision }, ctxOf(context, payload)));
-define('markVerified', async ({ payload, context }) => runbooks.markVerified({ pageId: pageIdOf(context, payload), confirmed: payload?.confirmed }, ctxOf(context, payload)));
-define('flagStep', async ({ payload, context }) => runbooks.flagStep({ pageId: pageIdOf(context, payload), stepIndex: payload?.stepIndex, note: payload?.note }, ctxOf(context, payload)));
-define('dismissFinding', async ({ payload, context }) => runbooks.dismiss({ pageId: pageIdOf(context, payload), findingId: String(payload?.findingId || ''), reason: payload?.reason }, ctxOf(context, payload)));
-define('getSettings', async ({ payload, context }) => ({ ok: true, ...(await runbooks.settings({ spaceKey: String(payload?.spaceKey || '') }, ctxOf(context, payload))) }));
-define('saveSettings', async ({ payload, context }) => runbooks.saveSettings({ ...payload, spaceKey: String(payload?.spaceKey || '') }, ctxOf(context, payload)));
-define('loadDemo', async ({ payload, context }) => runbooks.loadDemo({ spaceKey: String(payload?.spaceKey || ''), contactAccountId: payload?.contactAccountId, contactName: payload?.contactName }, ctxOf(context, payload)));
-define('purgeDemo', async ({ payload, context }) => runbooks.purgeDemo({}, ctxOf(context, payload)));
-define('listReceipts', async () => ({ ok: true, receipts: (await store.listReceipts()).slice(-50).reverse() }));
-define('verifyReceipts', async () => ({ ok: true, ...(await store.verifyChain()) }));
-define('listConfigs', async () => ({ ok: true, configs: await store.listConfigs() }));
+resolver.define('getRunbook', guard(async ({ payload, context }) => ({ ok: true, runbook: await runbooks.view(pageIdOf(context, payload), ctxOf(context, payload)) })));
+resolver.define('listRunbooks', guard(async ({ payload, context }) => ({ ok: true, ...(await runbooks.list({ spaceKey: payload?.spaceKey || undefined }, ctxOf(context, payload))) })));
+resolver.define('applyFinding', guard(async ({ payload, context }) => runbooks.applyFinding({ pageId: pageIdOf(context, payload), findingId: String(payload?.findingId || '') }, ctxOf(context, payload))));
+resolver.define('decideProposal', guard(async ({ payload, context }) => runbooks.decide({ proposalId: String(payload?.proposalId || ''), decision: payload?.decision }, ctxOf(context, payload))));
+resolver.define('markVerified', guard(async ({ payload, context }) => runbooks.markVerified({ pageId: pageIdOf(context, payload), confirmed: payload?.confirmed }, ctxOf(context, payload))));
+resolver.define('flagStep', guard(async ({ payload, context }) => runbooks.flagStep({ pageId: pageIdOf(context, payload), stepIndex: payload?.stepIndex, note: payload?.note }, ctxOf(context, payload))));
+resolver.define('dismissFinding', guard(async ({ payload, context }) => runbooks.dismiss({ pageId: pageIdOf(context, payload), findingId: String(payload?.findingId || ''), reason: payload?.reason }, ctxOf(context, payload))));
+resolver.define('getSettings', guard(async ({ payload, context }) => ({ ok: true, ...(await runbooks.settings({ spaceKey: String(payload?.spaceKey || '') }, ctxOf(context, payload))) })));
+resolver.define('saveSettings', guard(async ({ payload, context }) => runbooks.saveSettings({ ...payload, spaceKey: String(payload?.spaceKey || '') }, ctxOf(context, payload))));
+resolver.define('loadDemo', guard(async ({ payload, context }) => runbooks.loadDemo({ spaceKey: String(payload?.spaceKey || ''), contactAccountId: payload?.contactAccountId, contactName: payload?.contactName }, ctxOf(context, payload))));
+resolver.define('purgeDemo', guard(async ({ payload, context }) => runbooks.purgeDemo({}, ctxOf(context, payload))));
+resolver.define('listReceipts', guard(async () => ({ ok: true, receipts: (await store.listReceipts()).slice(-50).reverse() })));
+resolver.define('verifyReceipts', guard(async () => ({ ok: true, ...(await store.verifyChain()) })));
+resolver.define('listConfigs', guard(async () => ({ ok: true, configs: await store.listConfigs() })));
 
 export const handler = resolver.getDefinitions();
 // manifest.yml resolverFn points at index.resolver.
