@@ -1,0 +1,51 @@
+{
+ "voice": "beat",
+ "maxWps": 2.4,
+ "gap": 0.2,
+ "terms": [
+  [
+   "Still True",
+   "\\bstill\\s+true\\b"
+  ],
+  [
+   "Jira",
+   "\\bjira\\b"
+  ],
+  [
+   "Confluence",
+   "\\bconfluence\\b"
+  ]
+ ],
+ "lines": [
+  {
+   "id": "i1",
+   "text": "Three a.m. The site is down. The engineer opens the runbook, the page of steps to fix it.",
+   "pauseAfter": 0.35
+  },
+  {
+   "id": "i2",
+   "text": "But the team's tracker shows a ticket that removed a server. Nobody edited the page.",
+   "pauseAfter": 0.35
+  },
+  {
+   "id": "i3",
+   "text": "Step three still points there. One team reported eleven months without an update.",
+   "pauseAfter": 0.5
+  },
+  {
+   "id": "i4",
+   "text": "Still True sits between them. It reads finished tickets, and who is on the team now.",
+   "pauseAfter": 0.35
+  },
+  {
+   "id": "i5",
+   "text": "It flags the wrong step, quotes both sides, and a person approves the fix.",
+   "pauseAfter": 0.45
+  },
+  {
+   "id": "i6",
+   "text": "Here it is, running live in Jira and Confluence.",
+   "pauseAfter": 0.3
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "duration": 40.142,
+ "lines": [
+  {
+   "id": "i1",
+   "text": "Three a.m. The site is down. The engineer opens the runbook, the page of steps to fix it.",
+   "start": 0.2,
+   "end": 7.916,
+   "wps": 0
+  },
+  {
+   "id": "i2",
+   "text": "But the team's tracker shows a ticket that removed a server. Nobody edited the page.",
+   "start": 8.466,
+   "end": 15.138,
+   "wps": 0
+  },
+  {
+   "id": "i3",
+   "text": "Step three still points there. One team reported eleven months without an update.",
+   "start": 15.488,
+   "end": 20.926,
+   "wps": 0
+  },
+  {
+   "id": "i4",
+   "text": "Still True sits between them. It reads finished tickets, and who is on the team now.",
+   "start": 21.726,
+   "end": 28.855,
+   "wps": 0
+  },
+  {
+   "id": "i5",
+   "text": "It flags the wrong step and quotes both sides. Then a person approves the fix.",
+   "start": 29.305,
+   "end": 35.616,
+   "wps": 0
+  },
+  {
+   "id": "i6",
+   "text": "Here it is, running live in Jira and Confluence.",
+   "start": 36.216,
+   "end": 40.142,
+   "wps": 0
+  }
+ ]
+}

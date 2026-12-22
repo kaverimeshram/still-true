@@ -1,0 +1,26 @@
+{
+ "voice": "beat",
+ "maxWps": 2.4,
+ "gap": 0.2,
+ "terms": [
+  [
+   "Still True",
+   "\\bstill\\s+true\\b"
+  ],
+  [
+   "Jira",
+   "\\bjira\\b"
+  ],
+  [
+   "Confluence",
+   "\\bconfluence\\b"
+  ]
+ ],
+ "lines": [
+  {
+   "id": "i5",
+   "text": "It flags the wrong step and quotes both sides. Then a person approves the fix.",
+   "pauseAfter": 0.45
+  }
+ ]
+}
