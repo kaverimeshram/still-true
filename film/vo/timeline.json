@@ -1,0 +1,194 @@
+{
+ "duration": 163.853,
+ "lines": [
+  {
+   "id": "o1",
+   "text": "At three a.m., the on-call engineer opens the runbook, the page of steps for fixing an outage.",
+   "start": 0,
+   "end": 7.491,
+   "wps": 2.269
+  },
+  {
+   "id": "o2",
+   "text": "Step three sends them to a server that no longer exists, and the outage runs longer.",
+   "start": 7.791,
+   "end": 14.628,
+   "wps": 2.34
+  },
+  {
+   "id": "o3",
+   "text": "Still True finds the runbook step your last Jira change made wrong, and the escalation contact who already left.",
+   "start": 14.928,
+   "end": 23.671,
+   "wps": 2.173
+  },
+  {
+   "id": "t1",
+   "text": "Here is the Payments DB failover runbook in Confluence, checked against live Jira.",
+   "start": 24.371,
+   "end": 30.094,
+   "wps": 2.271
+  },
+  {
+   "id": "t2",
+   "text": "The page itself says stale, with three findings.",
+   "start": 30.294,
+   "end": 33.762,
+   "wps": 2.307
+  },
+  {
+   "id": "t3",
+   "text": "Step three names a server that a finished Jira item removed.",
+   "start": 34.162,
+   "end": 39.15,
+   "wps": 2.205
+  },
+  {
+   "id": "t4",
+   "text": "Still True reads Jira, the work tracker, and the team through Teamwork Graph, the Atlassian map of work and people, with the viewer's own access.",
+   "start": 39.55,
+   "end": 50.771,
+   "wps": 2.228
+  },
+  {
+   "id": "t5",
+   "text": "Step five names a dashboard that Jira renamed.",
+   "start": 51.071,
+   "end": 54.429,
+   "wps": 2.382
+  },
+  {
+   "id": "t6",
+   "text": "Then the escalation contact, Mitch Davis.",
+   "start": 54.829,
+   "end": 57.412,
+   "wps": 2.323
+  },
+  {
+   "id": "t7",
+   "text": "Teamwork Graph lists who is on the on-call team right now, and Mitch Davis is not a member.",
+   "start": 57.712,
+   "end": 65.679,
+   "wps": 2.259
+  },
+  {
+   "id": "t8",
+   "text": "Team membership is a correctness rule. A contact who is not on the team makes the page stale.",
+   "start": 65.979,
+   "end": 73.542,
+   "wps": 2.38
+  },
+  {
+   "id": "t9",
+   "text": "Every finding shows both sides, what the runbook says and what changed, with its source.",
+   "start": 73.842,
+   "end": 80.669,
+   "wps": 2.197
+  },
+  {
+   "id": "a1",
+   "text": "Now the fix, on a second runbook in a sample project.",
+   "start": 81.369,
+   "end": 85.991,
+   "wps": 2.38
+  },
+  {
+   "id": "a2",
+   "text": "A finished Jira item replaced the certificate issuer in step one.",
+   "start": 86.291,
+   "end": 90.912,
+   "wps": 2.381
+  },
+  {
+   "id": "a3",
+   "text": "Apply rewrites that one step, and saves a new page version with a receipt.",
+   "start": 91.312,
+   "end": 97.365,
+   "wps": 2.313
+  },
+  {
+   "id": "a4",
+   "text": "The page turns trusted.",
+   "start": 97.665,
+   "end": 99.443,
+   "wps": 2.25
+  },
+  {
+   "id": "j1",
+   "text": "Jira closes the loop too.",
+   "start": 100.143,
+   "end": 102.318,
+   "wps": 2.3
+  },
+  {
+   "id": "j2",
+   "text": "Move a work item to Done, and a comment lands on that item.",
+   "start": 102.618,
+   "end": 107.762,
+   "wps": 2.527
+  },
+  {
+   "id": "j3",
+   "text": "The comment names the runbook, the step, and the change to make.",
+   "start": 108.162,
+   "end": 113.631,
+   "wps": 2.194
+  },
+  {
+   "id": "r1",
+   "text": "Rovo is the Atlassian AI assistant. The Still True agent inside it runs the same check.",
+   "start": 114.331,
+   "end": 121.399,
+   "wps": 2.264
+  },
+  {
+   "id": "r2",
+   "text": "Ask it, can I trust the Payments DB failover runbook?",
+   "start": 121.799,
+   "end": 126.242,
+   "wps": 2.251
+  },
+  {
+   "id": "r3",
+   "text": "It checks first, then answers no, and quotes the evidence.",
+   "start": 126.642,
+   "end": 131.206,
+   "wps": 2.191
+  },
+  {
+   "id": "m1",
+   "text": "The same two read-only checks are also an MCP server, the standard plug that lets AI agents call them.",
+   "start": 131.906,
+   "end": 140.071,
+   "wps": 2.327
+  },
+  {
+   "id": "p1",
+   "text": "A calendar reminder to review runbooks misses this. The truth is in Jira, and in the team directory.",
+   "start": 140.771,
+   "end": 148.419,
+   "wps": 2.354
+  },
+  {
+   "id": "p2",
+   "text": "Still True reads both, before the incident does.",
+   "start": 148.819,
+   "end": 152.21,
+   "wps": 2.359
+  },
+  {
+   "id": "e1",
+   "text": "Still True. Runbooks the on-call engineer can trust at three a.m.",
+   "start": 152.91,
+   "end": 157.707,
+   "wps": 2.293
+  },
+  {
+   "id": "e2",
+   "text": "A Forge app for Confluence and Jira, with Teamwork Graph, Rovo, and MCP.",
+   "start": 158.107,
+   "end": 163.853,
+   "wps": 2.262
+  }
+ ]
+}

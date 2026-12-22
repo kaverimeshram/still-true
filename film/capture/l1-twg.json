@@ -1,0 +1,51 @@
+{
+ "frames": 311,
+ "dur": 45.10099992752075,
+ "timeline": [
+  {
+   "t": 0.64,
+   "type": "mark",
+   "label": "page"
+  },
+  {
+   "t": 6.85,
+   "type": "mark",
+   "label": "step3",
+   "box": {
+    "x": 614.078125,
+    "y": 345.59375,
+    "w": 109.1953125,
+    "h": 22.5
+   }
+  },
+  {
+   "t": 14.03,
+   "type": "click",
+   "label": "STALE (3)",
+   "x": 710.40625,
+   "y": 238,
+   "w": 64.21875,
+   "h": 24
+  },
+  {
+   "t": 20.35,
+   "type": "mark",
+   "label": "popup"
+  },
+  {
+   "t": 27.18,
+   "type": "mark",
+   "label": "scroll1"
+  },
+  {
+   "t": 34.71,
+   "type": "mark",
+   "label": "scroll2"
+  },
+  {
+   "t": 40.44,
+   "type": "mark",
+   "label": "scroll3"
+  }
+ ]
+}

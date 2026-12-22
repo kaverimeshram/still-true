@@ -1,0 +1,61 @@
+{
+ "frames": 236,
+ "dur": 48.92100009918213,
+ "timeline": [
+  {
+   "t": 2.74,
+   "type": "click",
+   "label": "Ask Rovo",
+   "x": 1015.71875,
+   "y": 11.5,
+   "w": 108.28125,
+   "h": 32
+  },
+  {
+   "t": 7.94,
+   "type": "click",
+   "label": "Rovo",
+   "x": 933,
+   "y": 77,
+   "w": 33.9140625,
+   "h": 20
+  },
+  {
+   "t": 10.98,
+   "type": "click",
+   "label": "Search agents",
+   "x": 930,
+   "y": 159,
+   "w": 306,
+   "h": 36
+  },
+  {
+   "t": 16.44,
+   "type": "click",
+   "label": "Still True (Confluence)",
+   "x": 939,
+   "y": 264.5,
+   "w": 147.9609375,
+   "h": 17
+  },
+  {
+   "t": 18.91,
+   "type": "click",
+   "label": "ask",
+   "x": 877,
+   "y": 586,
+   "w": 204.375,
+   "h": 17
+  },
+  {
+   "t": 28.2,
+   "type": "mark",
+   "label": "submit"
+  },
+  {
+   "t": 43.23,
+   "type": "mark",
+   "label": "reply"
+  }
+ ]
+}

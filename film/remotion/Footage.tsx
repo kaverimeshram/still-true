@@ -5,7 +5,7 @@ import {C, FONT} from './theme';
 export type Cam={t:number;cx:number;cy:number;s:number};
 export type HL={t0:number;t1:number;x:number;y:number;w:number;h:number;label?:string;tone?:'stale'|'ok'|'blue';side?:'top'|'bottom'|'right'};
 export type Click={t:number;x:number;y:number};
-export type Blur={x:number;y:number;w:number;h:number};
+export type Blur={x:number;y:number;w:number;h:number;t0?:number;t1?:number};
 export type Seg={src:string;from:number;dur:number;speed?:number;play?:number;cam?:Cam[];hl?:HL[];clicks?:Click[];blur?:Blur[]};
 
 const tone=(t?:string)=>t==='ok'?C.ok:t==='blue'?C.blue:C.stale;
@@ -19,7 +19,7 @@ export const Footage:React.FC<Seg>=({src,from,dur,speed=1,play,cam=[{t:0,cx:960,
   return <AbsoluteFill style={{background:'#fff',overflow:'hidden'}}>
     <div style={{position:'absolute',left:0,top:0,width:1920,height:1080,transformOrigin:'0 0',transform:`translate(${tx}px,${ty}px) scale(${s})`}}>
       <Freeze frame={Math.min(f,Math.max(0,Math.round((play??dur)*fps)-1))}><OffthreadVideo src={staticFile(src)} startFrom={Math.round(from*fps)} playbackRate={speed} muted style={{width:1920,height:1080}}/></Freeze>
-      {blur.map((b,i)=><div key={'b'+i} style={{position:'absolute',left:b.x,top:b.y,width:b.w,height:b.h,backdropFilter:'blur(14px)',background:'rgba(255,255,255,0.35)'}}/>)}
+      {blur.filter(b=>(b.t0===undefined||t>=b.t0)&&(b.t1===undefined||t<=b.t1)).map((b,i)=><div key={'b'+i} style={{position:'absolute',left:b.x,top:b.y,width:b.w,height:b.h,backdropFilter:'blur(14px)',background:'rgba(255,255,255,0.35)'}}/>)}
       {hl.map((h,i)=>{
         const a=interpolate(t,[h.t0,h.t0+0.35,h.t1-0.3,h.t1],[0,1,1,0],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
         const grow=interpolate(t,[h.t0,h.t0+0.35],[14,0],{extrapolateLeft:'clamp',extrapolateRight:'clamp',easing:Easing.out(Easing.cubic)});

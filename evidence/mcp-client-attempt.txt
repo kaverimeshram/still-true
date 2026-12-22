@@ -1,0 +1,30 @@
+Still True MCP client attempt, 2026-12-22 (BLOCKED, no tools/list or tools/call result obtained)
+
+Endpoint: https://mcp.atlassian.com/forge/3202e656-3a89-4243-ba8d-8c61536e5427 (Forge rovo:mcp, per developer.atlassian.com rovo-mcp docs)
+Client: evidence/mcp-client.mjs, @modelcontextprotocol/sdk 1.32.2 StreamableHTTPClientTransport + OAuth 2.1 (dynamic client registration, PKCE, redirect http://127.0.0.1:47613/callback)
+
+1. POST initialize without token -> HTTP 401 {"error":"invalid_token"}, WWW-Authenticate resource_metadata=/.well-known/oauth-protected-resource/forge/3202e656-...
+   Protected resource metadata names auth server https://auth.atlassian.com/VCeDsk8ZHncYF1g234fKtc4lNipbBhu3
+2. First consent attempt: site picker empty, "Your account isn't associated with a supported site" (Still True had "Expose tools to MCP-compatible apps" = Disabled on one-atlas-d4p4w).
+3. Admin step done in the signed-in deepsurge profile: admin.atlassian.com > one-atlas-d4p4w > Connected apps > Still True > Enable tools. Page now shows Enabled.
+4. Second consent attempt: site picker offered one-atlas-d4p4w.atlassian.net, consent accepted, authorization code exchanged (AUTH_DONE).
+5. Client connect then failed with:
+   MCP error -32014: App ari:cloud:ecosystem::app/3202e656-3a89-4243-ba8d-8c61536e5427 is not allowed to expose its tools over the external MCP endpoint on this site. An admin must enable external MCP access for this app.
+
+Cause (matches Atlassian community thread "rovo:mcp external endpoint returns not allowed to expose its tools when Enable tools is turned on while the app is connected to Jira + Confluence"): Still True is installed as two separate installations (Jira row and Confluence row in Connected apps). Reported fix: add app.compatibility (jira required, confluence optional) to manifest.yml, redeploy, then toggle Disable tools / Enable tools. Not applied here: manifest.yml is outside the evidence folder scope.
+
+Client log:
+LISTENING
+AUTHURL_WRITTEN
+WAITING_FOR_CODE
+AUTH_DONE
+file:///Users/kamal/.npm/_npx/4cb21e91b1a1d68d/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js:2048
+        return new McpError(code, message, data);
+               ^
+
+McpError: MCP error -32014: App ari:cloud:ecosystem::app/3202e656-3a89-4243-ba8d-8c61536e5427 is not allowed to expose its tools over the external MCP endpoint on this site. An admin must enable external MCP access for this app.
+  code: -32014,
+  data: undefined
+}
+
+Node.js v24.22.2

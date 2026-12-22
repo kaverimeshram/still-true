@@ -1,0 +1,156 @@
+{
+  "voice": "beat",
+  "maxWps": 2.4,
+  "gap": 0.2,
+  "terms": [
+    [
+      "MCP",
+      "\\bm\\.?\\s?c\\.?\\s?p\\b"
+    ],
+    [
+      "Rovo",
+      "\\bro[bv]o\\b"
+    ],
+    [
+      "Still True",
+      "\\bstill\\s+true\\b"
+    ]
+  ],
+  "lines": [
+    {
+      "id": "o1",
+      "text": "At three a.m., the on-call engineer opens the runbook, the page of steps for fixing an outage.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "o2",
+      "text": "Step three sends them to a server that no longer exists, and the outage runs longer.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "o3",
+      "text": "Still True finds the runbook step your last Jira change made wrong, and the escalation contact who already left.",
+      "pauseAfter": 0.7
+    },
+    {
+      "id": "t1",
+      "text": "Here is the Payments DB failover runbook in Confluence, checked against live Jira.",
+      "pauseAfter": 0.2
+    },
+    {
+      "id": "t2",
+      "text": "The page itself says stale, with three findings.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "t3",
+      "text": "Step three names a server that a finished Jira item removed.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "t4",
+      "text": "Still True reads Jira, the work tracker, and the team through Teamwork Graph, the Atlassian map of work and people, with the viewer's own access.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "t5",
+      "text": "Step five names a dashboard that Jira renamed.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "t6",
+      "text": "Then the escalation contact, Mitch Davis.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "t7",
+      "text": "Teamwork Graph lists who is on the on-call team right now, and Mitch Davis is not a member.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "t8",
+      "text": "Team membership is a correctness rule. A contact who is not on the team makes the page stale.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "t9",
+      "text": "Every finding shows both sides, what the runbook says and what changed, with its source.",
+      "pauseAfter": 0.7
+    },
+    {
+      "id": "a1",
+      "text": "Now the fix, on a second runbook in a sample project.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "a2",
+      "text": "A finished Jira item replaced the certificate issuer in step one.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "a3",
+      "text": "Apply rewrites that one step, and saves a new page version with a receipt.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "a4",
+      "text": "The page turns trusted.",
+      "pauseAfter": 0.7
+    },
+    {
+      "id": "j1",
+      "text": "Jira closes the loop too.",
+      "pauseAfter": 0.3
+    },
+    {
+      "id": "j2",
+      "text": "Move a work item to Done, and a comment lands on that item.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "j3",
+      "text": "The comment names the runbook, the step, and the change to make.",
+      "pauseAfter": 0.7
+    },
+    {
+      "id": "r1",
+      "text": "Rovo is the Atlassian AI assistant. The Still True agent inside it runs the same check.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "r2",
+      "text": "Ask it, can I trust the Payments DB failover runbook?",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "r3",
+      "text": "It checks first, then answers no, and quotes the evidence.",
+      "pauseAfter": 0.7
+    },
+    {
+      "id": "m1",
+      "text": "The same two read-only checks are also an MCP server, the standard plug that lets AI agents call them.",
+      "pauseAfter": 0.7
+    },
+    {
+      "id": "p1",
+      "text": "A calendar reminder to review runbooks misses this. The truth is in Jira, and in the team directory.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "p2",
+      "text": "Still True reads both, before the incident does.",
+      "pauseAfter": 0.7
+    },
+    {
+      "id": "e1",
+      "text": "Still True. Runbooks the on-call engineer can trust at three a.m.",
+      "pauseAfter": 0.4
+    },
+    {
+      "id": "e2",
+      "text": "A Forge app for Confluence and Jira, with Teamwork Graph, Rovo, and MCP.",
+      "pauseAfter": 0.3
+    }
+  ]
+}

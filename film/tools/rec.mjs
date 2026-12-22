@@ -2,7 +2,7 @@
 // Scene recorder over CDP screencast, bound to ONE tab id. Writes capture/<name>.mp4 + <name>.json (clicks, marks).
 import fs from 'node:fs'; import {execFileSync} from 'node:child_process';
 import {attach,sleep,shot} from './cdp.mjs';
-const PORT=9396;
+const PORT=+(process.env.CDP_PORT||9396);
 export async function open(id){
   const c=await attach(PORT,id);
   await c.send('Page.enable'); await c.send('Runtime.enable');

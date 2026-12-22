@@ -1,0 +1,45 @@
+{
+ "frames": 156,
+ "dur": 10.122000074386596,
+ "timeline": [
+  {
+   "t": 0.5,
+   "type": "mark",
+   "label": "issue"
+  },
+  {
+   "t": 2.7,
+   "type": "mark",
+   "label": "status",
+   "box": {
+    "x": 956,
+    "y": 100,
+    "w": 119.078125,
+    "h": 32
+   }
+  },
+  {
+   "t": 3.31,
+   "type": "click",
+   "label": "Backlog",
+   "x": 956,
+   "y": 100,
+   "w": 119.078125,
+   "h": 32
+  },
+  {
+   "t": 5.92,
+   "type": "click",
+   "label": "Done",
+   "x": 956,
+   "y": 220,
+   "w": 220,
+   "h": 36
+  },
+  {
+   "t": 8.94,
+   "type": "mark",
+   "label": "done"
+  }
+ ]
+}

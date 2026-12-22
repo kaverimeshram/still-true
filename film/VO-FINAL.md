@@ -1,21 +1,58 @@
-# Still True demo film: VO-FINAL (timed, narration not yet voiced)
+# Still True demo film: final voice-over
 
-Total 1:56.6 (116.6 s). The narration track is empty by design; every sentence below carries its start time (speaking rate 2.4 words per second, 0.4 s lead-in) so a voice can be dropped on without re-cutting. Burned-in captions carry the story for muted viewing.
+Voice: roster key `beat`. Runtime 165 s. Category: Apps for Software Teams. Runs on Atlassian Forge.
 
-The one sentence: Still True tells you a runbook is stale before the incident does.
-Terms defined on first use: runbook (the page of steps a team follows when production breaks), STALE (the page no longer matches what shipped), Jira (the team’s work tracker), Rovo (Atlassian’s built-in AI assistant).
-Protagonist: Mira, on call (fictional). One runbook page (Payments DB failover) from the 3:07 a.m. open through the fix to the Rovo answer.
-Footage: real captures of the live Confluence and Jira site (labelled demo dataset). Motion graphics: the 3:07 opener, the rules scene, the end card.
+One sentence: Still True finds the runbook step your last Jira change made wrong, and the escalation contact who already left.
 
-| # | Start | End | Picture | Burned-in captions | VO with sentence start times |
-|---|---|---|---|---|---|
-| 1 | 0:00.0 | 0:11.0 | opener (s1-stakes.mp4) | 3:07 a.m. Payments is down. / Mira opens the runbook: the team’s steps for an outage. / Step 3 names a removed server. / Still True flagged it before tonight. | [0:00.4] 3:07 a.m. Payments is down. [0:02.5] Mira opens the runbook, the team’s outage steps. [0:05.8] Step 3 names a removed server. [0:08.3] Still True flagged that before tonight. |
-| 2 | 0:11.0 | 0:21.0 | footage (s2-health.mp4) | STALE means out of date: the page no longer matches what shipped. / Each step is checked against Jira, the team’s work tracker, and the current team. | [0:11.4] STALE means the page no longer matches what shipped. [0:15.2] Still True checks every step against Jira, the work tracker, and the team. |
-| 3 | 0:21.0 | 0:28.5 | footage (s2-health.mp4) | One list for every runbook. / Four STALE: out of date. Two TRUSTED: still hold. | [0:21.4] One list for every runbook. [0:23.5] Four are stale, out of date. [0:26.0] Two hold up: trusted. |
-| 4 | 0:28.5 | 0:40.1 | footage (s3-byline.mp4) | STALE (3): flagged before the outage. / Left: what the runbook says. Right: the finished Jira ticket. / A second finding: the renamed dashboard. | [0:28.9] Mira’s page was already STALE, three findings. [0:31.8] Left, what the runbook says. [0:33.9] Right, the Jira ticket that removed that server. [0:37.2] Next, the renamed dashboard. |
-| 5 | 0:40.1 | 0:48.3 | footage (s5-jira.mp4) | That ticket is real: finished in Jira. / STALE the moment it closed. Before the outage. | [0:40.5] That ticket is real, finished in Jira. [0:43.4] The page turned STALE the moment it closed. |
-| 6 | 0:48.3 | 0:58.8 | mech | A step names something removed: STALE. / A contact who left the team: STALE. | [0:48.7] Fixed rules, no AI in the verdict. [0:51.6] A step naming something removed: stale. [0:54.1] A contact who left the team: stale. |
-| 7 | 0:58.8 | 1:16.1 | footage (s7-fixpay.mp4) | Now fix it, from the same page. / The dashboard was renamed, so the fix is known. / One click applies it. A person approves. / The page is now version 2, with a record. / Step 3 needs a human, so the page stays STALE. | [0:59.2] Now fix it. [1:00.4] The dashboard was renamed, so the fix is known. [1:04.2] One click applies it, with a person’s approval. [1:07.5] The page becomes version 2, with a record. [1:10.9] Step 3 needs a human decision, so the page stays STALE. |
-| 8 | 1:16.1 | 1:25.1 | footage (s10-receipts.mp4) | Every fix is logged. Nobody can quietly edit the log. / Verify chain re-checks every record: intact. | [1:16.5] Every fix leaves a record nobody can quietly edit. [1:20.3] Verify chain: intact. [1:21.5] The top row is the fix just applied. |
-| 9 | 1:25.1 | 1:46.6 | footage (s9-rovo.mp4) | Or she just asks Rovo, Atlassian’s AI assistant. / Pick the Still True agent. / Ask: can I trust the Payments runbook? / It checks before it answers. / “No, you cannot trust…” and it quotes the evidence. | [1:25.5] Mira can also just ask. [1:27.6] Rovo is Atlassian’s built-in AI assistant, and the Still True agent checks before it answers. [1:33.8] Can I trust the payments runbook? [1:36.3] No, it says, and quotes the same evidence. [1:39.7] It never edits the page. |
-| 10 | 1:46.6 | 1:56.6 | end |  | [1:47.0] Mira would have known before the outage. [1:49.9] Still True tells you a runbook is stale before the incident does. |
+## Opener (motion graphic on the real runbook text)
+
+- [0.0s] At three a.m., the on-call engineer opens the runbook, the page of steps for fixing an outage.
+- [7.8s] Step three sends them to a server that no longer exists, and the outage runs longer.
+- [14.9s] Still True finds the runbook step your last Jira change made wrong, and the escalation contact who already left.
+
+## Teamwork Graph, live Jira and team data
+
+- [24.4s] Here is the Payments DB failover runbook in Confluence, checked against live Jira.
+- [30.3s] The page itself says stale, with three findings.
+- [34.2s] Step three names a server that a finished Jira item removed.
+- [39.5s] Still True reads Jira, the work tracker, and the team through Teamwork Graph, the Atlassian map of work and people, with the viewer's own access.
+- [51.1s] Step five names a dashboard that Jira renamed.
+- [54.8s] Then the escalation contact, Mitch Davis.
+- [57.7s] Teamwork Graph lists who is on the on-call team right now, and Mitch Davis is not a member.
+- [66.0s] Team membership is a correctness rule. A contact who is not on the team makes the page stale.
+- [73.8s] Every finding shows both sides, what the runbook says and what changed, with its source.
+
+## Apply: one step rewritten, page turns trusted (sample project)
+
+- [81.4s] Now the fix, on a second runbook in a sample project.
+- [86.3s] A finished Jira item replaced the certificate issuer in step one.
+- [91.3s] Apply rewrites that one step, and saves a new page version with a receipt.
+- [97.7s] The page turns trusted.
+
+## Jira Done trigger posts the comment (sample project)
+
+- [100.1s] Jira closes the loop too.
+- [102.6s] Move a work item to Done, and a comment lands on that item.
+- [108.2s] The comment names the runbook, the step, and the change to make.
+
+## Rovo agent on the live site
+
+- [114.3s] Rovo is the Atlassian AI assistant. The Still True agent inside it runs the same check.
+- [121.8s] Ask it, can I trust the Payments DB failover runbook?
+- [126.6s] It checks first, then answers no, and quotes the evidence.
+
+## MCP server
+
+- [131.9s] The same two read-only checks are also an MCP server, the standard plug that lets AI agents call them.
+
+## Why a reminder misses it
+
+- [140.8s] A calendar reminder to review runbooks misses this. The truth is in Jira, and in the team directory.
+- [148.8s] Still True reads both, before the incident does.
+
+## End card
+
+- [152.9s] Still True. Runbooks the on-call engineer can trust at three a.m.
+- [158.1s] A Forge app for Confluence and Jira, with Teamwork Graph, Rovo, and MCP.
+
+Surfaces shown: Confluence byline and review panel, Teamwork Graph reads, Apply with receipt, Jira Done trigger comment, Rovo agent, MCP server declaration, hash-chained receipts.
