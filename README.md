@@ -64,7 +64,7 @@ One page for the whole site: every labelled runbook sorted by severity with its 
 
 ## Try it in five minutes
 
-1. Install Still True on a Confluence site (Rovo-enabled sites work as they are).
+1. Install Still True on a Confluence site (Rovo-enabled sites work as they are), then install it on Jira of the same site to turn on the Jira Done comment.
 2. Open Runbook Health (Apps menu), Demo tab, press **Set up demo**. One click creates the SRE space and six labelled runbooks. Where a team linked to the space owns a Jira project PAY, the runbooks read that live Jira project and the team through Teamwork Graph. A site without it gets the stored demo dataset (the PAY project with 30 work items, 14 Done, and the SRE On-call team). The setup message and every finding say which source was read. Nothing to paste, no ids, no tokens.
 3. The Runbooks tab now reads four STALE and two TRUSTED. Open **Payments DB failover**: the PAY work items are quoted beside the steps they contradict and the escalation contact is outside the team.
 4. Press **Apply suggestion** on a rename, then ask the Still True agent in Rovo "Which runbooks in SRE are stale?".
