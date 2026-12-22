@@ -47,3 +47,5 @@ If the data needed for a check is missing, the page reads UNKNOWN. It never defa
 2. Open **Runbook Health** from the Apps menu, choose **Demo**, then **Set up demo**. It creates six labelled sample runbooks.
 3. Open **Payments DB failover** and click its STALE status to see both quotes.
 4. In a mapped Jira project, create "Replace kafka-old-01 with kafka-prod-02" and move it to Done. Then open that item to see the comment.
+
+Source code: https://github.com/kaverimeshram/still-true
