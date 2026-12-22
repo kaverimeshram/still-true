@@ -1,0 +1,66 @@
+# Devpost submission: Still True (Codegeist 2026)
+
+Category: Apps for Software Teams
+Bonus targets: Teamwork Graph, Best Agents, MCP, Marketplace
+
+## Project name
+Still True: runbook truth checked against what shipped
+
+## Tagline
+Is this runbook still true? Checked against what shipped and who is still here.
+
+## Inspiration
+Every on-call team has the runbook that sent someone to a host that no longer exists. An Atlassian Community post describes it exactly: "Step 3 referenced a service that had been renamed eight months ago. Step 6 pointed to an internal tool the team had deprecated. The escalation path at the bottom listed two people who had since left." On r/sre, a disaster recovery runbook was wrong after "11 months since anyone updated". Teams answer with calendar reminders and stale-page finders that look at page age. Age is not truth. The truth is in Jira, where the rename, the removal and the decommission already happened, and in the team directory, where the escalation contact already left. Still True reads those two places and tells the responder before the incident does.
+
+## What it does
+Still True is a Forge app for Confluence. It checks every step of a runbook against the Jira work finished since the page was last reviewed and against who is on the owning team now, then quotes the contradiction and offers the fix for a human to approve.
+
+- A byline on every page: STALE (2), REVIEW DUE, TRUSTED or UNKNOWN. Open it and each finding shows two quotes side by side: the runbook step, and the Jira work item (key, summary, done date) or the team that no longer includes the escalation contact.
+- Six deterministic rules, no model in the verdict: step contradicted by a Done work item with a change verb, escalation contact gone, responder flag, page owner gone, churn since the review, review age. Matching is whole-token, so a rename finished before the review, a token inside an unrelated word, or the new name in "Rename A to B" never fires.
+- UNKNOWN is a real answer. When the Teamwork Graph is silent (a scope not granted answers HTTP 200 with no rows) the page reads UNKNOWN with numbered admin steps, never TRUSTED.
+- One-click fixes a person approves. A rename carries its replacement: Apply suggestion rewrites only that token through the Confluence v2 page update as the user, bumps the version and writes a receipt. Mark verified (with "I reviewed every step") starts a new review period.
+- Hash-chained receipts for every fix, flag, dismissal, rejection and verification, with a one-click Verify chain that names the first receipt that was edited or removed.
+- Runbook Health: all labelled runbooks sorted by severity with linked Jira projects, top finding, review date and owner, plus per-space settings, the receipt chain and a labelled demo loader.
+- A Rovo agent that checks before it answers and proposes fixes only as stored proposals, and an MCP server so an AI on-call agent asks Still True before it executes a step.
+
+## How we built it
+Atlassian Forge throughout: Confluence content byline item with dynamic properties for the lozenge, a UI Kit native global page, Forge KVS for configuration, receipts, flags and proposals, a Rovo agent with three actions, and a rovo:mcp module exposing the two read-only checks. Jira work, team membership and page ownership come from Teamwork Graph curated queries (jiraSpaceWorkItems, atlassianTeamMembers, confluencePageOwners, atlassianTeamsBySpace, spacesByAtlassianTeam) called as the viewing user, so a Confluence-only app needs no Jira install and makes no external call. The rule engine is pure JavaScript; the ADF reader and editor rewrite exactly one token and leave every other node of the page alone. Tests drive the real resolver, Rovo handlers and byline over a fake Confluence and Teamwork Graph site, and a mutation pass confirmed that breaking each rule turns tests red.
+
+## Challenges we ran into
+- Making silence safe: a Teamwork Graph scope that is missing or toggled off returns rows omitted, not an error, so every read the configuration expects is checked for emptiness and reported as UNKNOWN.
+- Fixes that do not argue with themselves: after "Rename A to B" is applied the page says B, and B must not contradict it. The engine matches only the subject of a change and never its target.
+- Editing a page without damaging it: a removal has no replacement to guess, so the suggestion appends a bold marker next to the untouched token, and the finding stays until a human verifies or dismisses it with a reason.
+
+## Accomplishments that we're proud of
+- A complete loop inside the tools teams already use: a quoted contradiction, a one-click approved fix, a verified receipt, and the same check available to an AI agent over MCP.
+- Verdicts a responder can trust at 3 a.m. because every one carries its evidence on both sides and its own computation time.
+- A demo that is not a hardcoded path: create your own Jira work item, move it to Done, and your item appears beside the step it contradicts.
+
+## What we learned
+- Page age finds the neglected runbook. Jira and the team directory find the wrong one.
+- The Teamwork Graph curated queries are enough to read work, teams and ownership from a single-product Confluence app, as the user, with no export.
+- A verified receipt is only worth something if the next check refuses to be fooled by it, so a new contradicting work item after the receipt turns the page STALE again.
+
+## What's next
+- More change verbs and token kinds per team.
+- Slack and email nudges for pages that turn STALE.
+
+## Built with
+Atlassian Forge, Confluence, Teamwork Graph, Rovo agents, rovo:mcp, UI Kit, Forge KVS, Confluence REST API v2, JavaScript
+
+## Try it / judge instructions
+- Installation link: [paste the Forge install link]
+- Site admin: grant Still True its Teamwork Graph scopes (Atlassian Administration, Apps, Still True). Until they are granted every page reads UNKNOWN by design.
+- Rovo: confirm Rovo is enabled on the site, then open Rovo chat and pick the Still True agent.
+- MCP: Atlassian Administration, Connected apps, Still True, enable external tools to call the MCP server from outside Atlassian.
+- Open the Runbook Health page (Apps menu). Settings tab: enter a space key, Detect teams and projects, pick the owning team and Jira projects, Save.
+- Demo tab: Load demo runbooks (six labelled pages). To seed Jira, run node seed/jira-seed.mjs once with your own site credentials (see the file header); it creates the PAY project and 30 work items.
+- Open Payments DB failover: STALE with the contradicting PAY work items quoted beside steps 3 and 5 and the escalation contact outside the team.
+- Make it fail yourself: create the PAY work item "Replace acm-prod with acm-pca-prod", move it to Done, open TLS certificate rotation (after Apply suggestion and Mark verified it reads TRUSTED), and your own work item now appears beside step 1 as STALE.
+- Rovo: ask "Can I trust the Kafka consumer lag runbook?" then "propose replacing kafka-old-01 with kafka-prod-02". The proposal waits in the Still True popup for a person to apply or reject.
+
+## Video
+150 seconds, script in DEMO_SCRIPT.md.
+
+## Forge capabilities used
+confluence:contentBylineItem (dynamicProperties), confluence:globalPage, rovo:agent, action (3), rovo:mcp, app.rovo metadata, Forge KVS, Teamwork Graph read scopes, Runs on Atlassian eligible (no external egress, no licensing block).
