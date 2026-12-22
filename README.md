@@ -1,8 +1,8 @@
 # Still True
 
-**Is this runbook still true? Checked against what shipped and who is still here.**
+**Finds the runbook step your last Jira change made wrong, and the escalation contact who already left.**
 
-Before anyone follows a Confluence runbook at 3 a.m., Still True checks every step against the Jira work finished since the page was last reviewed and against who is on the owning team today. It quotes the contradiction on both sides, offers the fix, and leaves the decision to a person. Built on Atlassian Forge for Confluence, with Teamwork Graph, a Rovo agent and an MCP server.
+Before anyone follows a Confluence runbook at 3 a.m., Still True checks every step against the Jira work finished since the page was last reviewed and against who is on the owning team today. It quotes the contradiction on both sides, offers the fix, and leaves the decision to a person. Built on Atlassian Forge for Confluence and Jira, with Teamwork Graph, a Rovo agent and an MCP server.
 
 ## What a responder sees
 
@@ -14,7 +14,7 @@ The byline under the page title reads **STALE (3)**, **REVIEW DUE**, **TRUSTED**
 | Step 5: Watch the dashboard `Payments Worker Health` | PAY-2 "Rename Payments Worker Health dashboard to svc-payments-consumer", done 2026-12-21 |
 | Escalation: @Priya Nair | Priya Nair is not a member of SRE On-call |
 
-A rename carries its replacement, so **Apply suggestion** rewrites exactly that token, bumps the page version and writes a receipt. **Mark verified** (after ticking "I reviewed every step") starts a new review period. **Flag a step** lets the next responder warn the one after them.
+Every finding names where it was read from: live Jira through Teamwork Graph, a live Jira event, or the demo dataset. A rename carries its replacement, read from the work item ("Rename A to B", "Migrate from A to B", "Replace A with B", "A -> B" in the summary, or a matching line in the description), so **Apply suggestion** rewrites exactly that token, saves a new page version and writes a receipt; the lozenge reads TRUSTED on the next check. **Mark verified** (after ticking "I reviewed every step") starts a new review period. **Flag a step** lets the next responder warn the one after them.
 
 ## Six rules, no model in the verdict
 
@@ -33,19 +33,23 @@ Whole-token matching means `pgbouncer-01` never fires on `pgbouncer-011` or `my-
 
 ## Teamwork Graph does the reading
 
-Still True is a Confluence-only app. Jira work, team membership and page ownership all come through Teamwork Graph, read as the viewing user:
+Jira work, team membership and page ownership all come through Teamwork Graph, read as the viewing user:
 
-- `jiraSpaceWorkItems` for the work in the mapped Jira projects: key, summary, status category, resolved date and link, so no Jira install is needed
-- `atlassianTeamMembers` for who is on the owning team now
+- `jiraSpaceWorkItems` for the work in the mapped Jira projects: key, summary, status category, resolved date and link
+- `atlassianTeamMembers` for who is on the owning team now: team membership is a correctness rule, an escalation contact outside the team makes the step STALE
 - `confluencePageOwners` for who owns the page
 - `atlassianTeamsBySpace` and `spacesByAtlassianTeam` to pick the owning team and its Jira projects in Settings
 
 Every read runs as the person looking at the page, so nobody sees a ticket, team or runbook they cannot open. No data leaves Atlassian: the app declares no external egress.
 
+## Jira closes an item, Still True answers on the item
+
+When a Jira work item moves to Done, the `avi:jira:updated:issue` trigger re-checks every labelled runbook that names a token from that item. If a step is now wrong it posts one comment on the Jira item: the runbook, the step, the token and a link to the page. The same item and the same steps never get a second comment, and a reopened item that is closed again stays quiet. Items the trigger has seen also join the page check as live Jira events, so the byline reflects the change before Teamwork Graph catches up.
+
 ## Fixes need a person, and leave proof
 
 - A fix is a stored proposal. **Apply** is a human click; the page changes only then, through the Confluence v2 page update as that user, with the version incremented.
-- Removals have no replacement to guess, so the suggestion marks the step in bold next to the original token and the finding stays until someone verifies or dismisses it with a reason.
+- A removal that names no replacement leaves nothing to guess, so the finding says so and the suggestion marks the step in bold next to the original token; the finding stays until someone verifies or dismisses it with a reason.
 - Every fix, flag, dismissal, rejection and verification is a SHA-256 hash-chained receipt: sequence, previous hash, actor, page version, payload digest. **Verify chain** in Runbook Health re-hashes the whole ledger and names the first receipt that was edited or removed.
 
 ## Rovo agent and MCP
@@ -61,10 +65,10 @@ One page for the whole site: every labelled runbook sorted by severity with its 
 ## Try it in five minutes
 
 1. Install Still True on a Confluence site (Rovo-enabled sites work as they are).
-2. Open Runbook Health (Apps menu), Demo tab, press **Set up demo**. One click creates the SRE space, six labelled runbooks, and a labelled demo dataset: the PAY project with 30 work items (14 Done) and the SRE On-call team. Nothing to paste, no ids, no tokens.
+2. Open Runbook Health (Apps menu), Demo tab, press **Set up demo**. One click creates the SRE space and six labelled runbooks. Where a team linked to the space owns a Jira project PAY, the runbooks read that live Jira project and the team through Teamwork Graph. A site without it gets the stored demo dataset (the PAY project with 30 work items, 14 Done, and the SRE On-call team). The setup message and every finding say which source was read. Nothing to paste, no ids, no tokens.
 3. The Runbooks tab now reads four STALE and two TRUSTED. Open **Payments DB failover**: the PAY work items are quoted beside the steps they contradict and the escalation contact is outside the team.
 4. Press **Apply suggestion** on a rename, then ask the Still True agent in Rovo "Which runbooks in SRE are stale?".
-5. On live data: a space admin maps any space to its Jira projects and owning team in the Settings tab; the same rules then read Teamwork Graph as the viewing user. `node seed/jira-seed.mjs` seeds a real PAY project, and a work item you finish yourself ("Replace acm-prod with acm-pca-prod") is quoted beside the step it contradicts. **Reset demo** removes the demo pages and dataset and restores the space settings that were there before.
+5. Make it fail yourself: create a PAY work item that names a runbook token ("Replace kafka-old-01 with kafka-prod-02") and move it to Done. Within a minute the item carries a Still True comment naming the Kafka consumer lag runbook, step 2, with a link to the page. `node seed/jira-seed.mjs` seeds a real PAY project; a space admin maps any other space to its projects and owning team in the Settings tab. **Reset demo** removes the demo pages and dataset and restores the space settings that were there before.
 
 ## Build and verify
 
