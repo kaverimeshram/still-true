@@ -37,9 +37,19 @@ If the data needed for a check is missing, the page reads UNKNOWN. It never defa
 - **Atlassian MCP server:** offers two read-only checks, so an AI on-call assistant can check a runbook before following it.
 - **Confluence and Jira REST APIs:** read pages, save approved edits and post comments.
 
+## Architecture
+
+![Still True architecture](https://raw.githubusercontent.com/kaverimeshram/still-true/master/docs/architecture.png)
+
+Teamwork Graph supplies the facts on the left and Confluence supplies the runbook steps. The rules engine turns them into one of four verdicts, shown on the page itself. A fix is stored as a proposal until a person applies it, and the edit touches one name inside the page.
+
+## Why Teamwork Graph is essential here
+
+Remove Teamwork Graph and there is no verdict. One query says what work finished, one says who is on the owning team today, one says who owns the page, and two connect teams to their spaces and Jira projects. The answer needs all of them joined: "this step names a server that PAY work retired, and the person it tells you to call is no longer on the team." If a graph read comes back empty where data is expected, the page says UNKNOWN.
+
 ## What has been tested?
 
-95 automated tests run the rules, the page editor, the Rovo actions and the interface code. On a live Atlassian site, an approved rewrite saved a new page version and the page returned to TRUSTED, and a Jira item moved to Done received its comment.
+93 automated tests run the rules, the page editor, the Rovo actions and the interface code. On a live Atlassian site, an approved rewrite saved a new page version and the page returned to TRUSTED, and a Jira item moved to Done received its comment.
 
 ## How can I try it?
 

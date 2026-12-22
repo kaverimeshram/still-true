@@ -4,6 +4,27 @@
 
 Before anyone follows a Confluence runbook at 3 a.m., Still True checks every step against the Jira work finished since the page was last reviewed and against who is on the owning team today. It quotes the contradiction on both sides, offers the fix, and leaves the decision to a person. Built on Atlassian Forge for Confluence and Jira, with Teamwork Graph, a Rovo agent and an MCP server.
 
+## Architecture
+
+![Still True architecture](docs/architecture.png)
+
+Teamwork Graph supplies the facts on the left and Confluence supplies the runbook steps. The rules engine turns them into one of four verdicts, shown on the page itself. A fix is stored as a proposal until a person applies it, and the edit touches one name inside the page.
+
+```mermaid
+flowchart LR
+  T[Teamwork Graph: work, teams, owners] --> E[Six-rule truth engine]
+  P[Confluence runbook steps] --> E
+  E --> V[STALE, REVIEW, UNKNOWN or TRUSTED byline]
+  V --> F[Stored fix proposal] --> A{Person presses Apply}
+  A --> C[One-token edit, new page version] --> R[(SHA-256 receipt chain)]
+  J[Jira item moves to Done] --> K[One comment naming the runbook step]
+  AI[Rovo agent and MCP clients] -->|check before acting| E
+```
+
+### Why Teamwork Graph is essential here
+
+Remove Teamwork Graph and there is no verdict. One query says what work finished, one says who is on the owning team today, one says who owns the page, and two connect teams to their spaces and Jira projects. The answer needs all of them joined: "this step names a server that PAY work retired, and the person it tells you to call is no longer on the team." If a graph read comes back empty where data is expected, the page says UNKNOWN.
+
 ## What a responder sees
 
 The byline under the page title reads **STALE (3)**, **REVIEW DUE**, **TRUSTED** or **UNKNOWN**. Open it and every finding sits in two columns:
