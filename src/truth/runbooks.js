@@ -203,13 +203,13 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
         withProjects.push({ ...team, projects: projects.rows, projectsStatus: projects.status });
       }
       return {
-        space, config: await store.getConfig(space.key), canAdmin: await confluence.canAdminSpace(space.key).catch(() => false),
+        space, config: await store.getConfig(space.key), canAdmin: await confluence.canAdminSpace(space.key),
         teams: withProjects, teamsStatus: teams.status, teamsError: teams.error || null,
       };
     },
 
     async saveSettings({ spaceKey, owningTeamAri, owningTeamName, projects, reviewAgeDays, churnThreshold }, ctx) {
-      if (!(await confluence.canAdminSpace(spaceKey).catch(() => false))) return fail(`Only a space admin of ${spaceKey} can change these settings.`);
+      if (!(await confluence.canAdminSpace(spaceKey))) return fail(`Only a space admin of ${spaceKey} can change these settings.`);
       if (owningTeamAri && !isAri(owningTeamAri)) return fail('The owning team must be an ARI such as ari:cloud:identity::team/<id>. Pick one from the detected teams.');
       const age = Number(reviewAgeDays ?? 180), churn = Number(churnThreshold ?? 15);
       if (!Number.isInteger(age) || age < 1 || age > 3650) return fail('Review age must be a whole number of days between 1 and 3650.');
@@ -232,7 +232,7 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
 
     // --- demo -------------------------------------------------------------
     async loadDemo({ spaceKey, contactAccountId, contactName }, ctx) {
-      if (!(await confluence.canAdminSpace(spaceKey).catch(() => false))) return fail(`Only a space admin of ${spaceKey} can load demo runbooks.`);
+      if (!(await confluence.canAdminSpace(spaceKey))) return fail(`Only a space admin of ${spaceKey} can load demo runbooks.`);
       const space = await confluence.spaceByKey(spaceKey);
       const tracked = await store.demoPages();
       const created = [], reused = [];
@@ -251,7 +251,7 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
     async purgeDemo(_, ctx) {
       const tracked = await store.demoPages();
       const spaceKeys = [...new Set(tracked.map((t) => t.spaceKey))];
-      for (const key of spaceKeys) if (!(await confluence.canAdminSpace(key).catch(() => false))) return fail(`Only a space admin of ${key} can purge demo runbooks.`);
+      for (const key of spaceKeys) if (!(await confluence.canAdminSpace(key))) return fail(`Only a space admin of ${key} can purge demo runbooks.`);
       const removed = [], kept = [];
       for (const pg of tracked) {
         try { await confluence.deletePage(pg.id); removed.push(pg.title); } catch (e) {
