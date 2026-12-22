@@ -26,7 +26,8 @@ modules:
   rovo:agent:
     - key: still-true-agent
       name: Still True
-      description: Checks Confluence runbooks against shipped Jira work and team membership, quotes contradictions, proposes fixes for approval
+      description: Checks Confluence runbooks against shipped Jira work and team
+        membership, quotes contradictions, proposes fixes for approval
       prompt: resource:agent-resource;prompts/agent-prompt.txt
       conversationStarters:
         - Which runbooks in SRE are stale?
@@ -50,15 +51,16 @@ modules:
       actionVerb: GET
       description: >
         Checks one Confluence runbook against the Jira work finished since it
-        was last reviewed and against the owning team's current members.
-        Returns STALE, REVIEW, TRUSTED or UNKNOWN with every finding quoted
-        on both sides. Read-only and computed at call time.
+        was last reviewed and against the owning team's current members. Returns
+        STALE, REVIEW, TRUSTED or UNKNOWN with every finding quoted on both
+        sides. Read-only and computed at call time.
       inputs:
         pageId:
           title: Page ID
           type: string
           required: false
-          description: "Confluence page id of the runbook; omit to use the page the user is viewing or pass a title"
+          description: "Confluence page id of the runbook; omit to use the page the user
+            is viewing or pass a title"
         title:
           title: Runbook title
           type: string
@@ -69,14 +71,15 @@ modules:
       function: listStaleFn
       actionVerb: GET
       description: >
-        Lists the runbooks (pages labelled runbook) that are not TRUSTED,
-        most severe first, each with its top finding quoted. Read-only.
+        Lists the runbooks (pages labelled runbook) that are not TRUSTED, most
+        severe first, each with its top finding quoted. Read-only.
       inputs:
         spaceKey:
           title: Space key
           type: string
           required: false
-          description: "Confluence space key to limit the check to, for example SRE; omit for every space"
+          description: "Confluence space key to limit the check to, for example SRE; omit
+            for every space"
     - key: propose-fix
       name: Propose runbook fix
       function: proposeFixFn
@@ -154,8 +157,7 @@ permissions:
     - 'read:graph:team:atlassian'
 
 app:
-  # Placeholder id, replaced by forge register.
-  id: "ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000"
+  id: ari:cloud:ecosystem::app/3202e656-3a89-4243-ba8d-8c61536e5427
   runtime:
     name: nodejs24.x
     memoryMB: 256
