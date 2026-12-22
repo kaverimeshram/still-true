@@ -1,7 +1,7 @@
 # Devpost submission: Still True (Codegeist 2026)
 
 Category: Apps for Software Teams
-Bonus targets: Teamwork Graph, Best Agents, MCP, Marketplace
+Bonus targets: Teamwork Graph, Best Agents, MCP
 
 ## Project name
 Still True: runbook truth checked against what shipped
