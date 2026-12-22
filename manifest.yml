@@ -1,0 +1,169 @@
+# Still True: runbook truth for Confluence, checked against what shipped in Jira
+# and who is still on the team. Confluence-only app: Jira work is read through
+# Teamwork Graph (read:graph scopes), so no Jira install and no egress.
+modules:
+  confluence:contentBylineItem:
+    - key: still-true-byline
+      title: Still True
+      tooltip: Is this runbook still true?
+      resource: byline
+      render: native
+      resolver:
+        function: resolverFn
+      viewportSize: large
+      dynamicProperties:
+        function: bylinePropsFn
+
+  confluence:globalPage:
+    - key: still-true-health
+      title: Runbook Health
+      route: runbook-health
+      resource: health
+      render: native
+      resolver:
+        function: resolverFn
+
+  rovo:agent:
+    - key: still-true-agent
+      name: Still True
+      description: Checks Confluence runbooks against shipped Jira work and team membership, quotes contradictions, proposes fixes for approval
+      prompt: resource:agent-resource;prompts/agent-prompt.txt
+      conversationStarters:
+        - Which runbooks in SRE are stale?
+        - Can I trust the payments failover runbook?
+      actions:
+        - check-runbook
+        - list-stale-runbooks
+        - propose-fix
+
+  rovo:mcp:
+    - key: still-true-mcp
+      name: Still True MCP
+      tools:
+        - check-runbook
+        - list-stale-runbooks
+
+  action:
+    - key: check-runbook
+      name: Check runbook
+      function: checkRunbookFn
+      actionVerb: GET
+      description: >
+        Checks one Confluence runbook against the Jira work finished since it
+        was last reviewed and against the owning team's current members.
+        Returns STALE, REVIEW, TRUSTED or UNKNOWN with every finding quoted
+        on both sides. Read-only and computed at call time.
+      inputs:
+        pageId:
+          title: Page ID
+          type: string
+          required: false
+          description: "Confluence page id of the runbook; omit to use the page the user is viewing or pass a title"
+        title:
+          title: Runbook title
+          type: string
+          required: false
+          description: "Exact page title of the runbook when the page id is not known"
+    - key: list-stale-runbooks
+      name: List stale runbooks
+      function: listStaleFn
+      actionVerb: GET
+      description: >
+        Lists the runbooks (pages labelled runbook) that are not TRUSTED,
+        most severe first, each with its top finding quoted. Read-only.
+      inputs:
+        spaceKey:
+          title: Space key
+          type: string
+          required: false
+          description: "Confluence space key to limit the check to, for example SRE; omit for every space"
+    - key: propose-fix
+      name: Propose runbook fix
+      function: proposeFixFn
+      actionVerb: CREATE
+      description: >
+        Stores a proposed text replacement for one step of a runbook. Does not
+        edit the page: a person applies or rejects the proposal in the Still
+        True popup on the page.
+      inputs:
+        pageId:
+          title: Page ID
+          type: string
+          required: true
+          description: "Confluence page id of the runbook"
+        stepIndex:
+          title: Step number
+          type: integer
+          required: true
+          description: "1-based step number from a check-runbook finding"
+        before:
+          title: Text to replace
+          type: string
+          required: true
+          description: "The exact token as written in the step, for example pgbouncer-01"
+        after:
+          title: Replacement text
+          type: string
+          required: true
+          description: "The replacement for that token"
+        rationale:
+          title: Rationale
+          type: string
+          required: false
+          description: "Why, citing the work item key from the finding"
+
+  function:
+    - key: resolverFn
+      handler: index.resolver
+    - key: bylinePropsFn
+      handler: index.bylineProps
+    - key: checkRunbookFn
+      handler: index.checkRunbook
+    - key: listStaleFn
+      handler: index.listStaleRunbooks
+    - key: proposeFixFn
+      handler: index.proposeFix
+
+resources:
+  - key: byline
+    path: src/frontend/byline.jsx
+  - key: health
+    path: src/frontend/health.jsx
+  - key: agent-resource
+    path: resource/agent
+
+permissions:
+  scopes:
+    - storage:app
+    - read:page:confluence
+    - write:page:confluence
+    - delete:page:confluence
+    - read:space:confluence
+    - read:label:confluence
+    - write:label:confluence
+    - read:content-details:confluence
+    - search:confluence
+    # Teamwork Graph reads (Preview, per object type; admin may toggle each).
+    # A missing grant answers HTTP 200 with rows omitted, which Still True
+    # reports as UNKNOWN rather than clean.
+    - 'read:graph:page:confluence'
+    - 'read:graph:space:confluence'
+    - 'read:graph:issue:jira'
+    - 'read:graph:project:jira'
+    - 'read:graph:user:atlassian'
+    - 'read:graph:team:atlassian'
+
+app:
+  # Placeholder id, replaced by forge register.
+  id: "ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000"
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: stilltru
+    description: Runbook truth checks against shipped Jira work and team membership
+    keywords:
+      - runbook
+      - oncall
+      - incident

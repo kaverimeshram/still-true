@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "@forge/api": "^8.0.0",
+    "@forge/kvs": "^1.0.0",
+    "@forge/react": "^11.0.0",
+    "@forge/resolver": "^1.0.0",
+    "@forge/bridge": "^4.0.0",
+    "@forge/teamwork-graph": "5.5.0"
+  },
+  "description": "Still True: Confluence runbook truth checks against shipped Jira work and team membership (Codegeist 2026)",
+  "name": "still-true",
+  "private": true,
+  "scripts": {
+    "test": "node --test --experimental-test-module-mocks test/"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
