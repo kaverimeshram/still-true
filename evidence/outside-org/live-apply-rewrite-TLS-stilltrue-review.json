@@ -1,0 +1,18 @@
+{
+  "site": "stilltrue-review.atlassian.net",
+  "page": "TLS certificate rotation (65683)",
+  "popupAfter": "TRUSTED\nTLS certificate rotation\n\nChecked just now as you. Last reviewed 2026-08-24 (page-property), page version 2. Jira: PAY (demo data).\n\nSource: demo dataset stored in Still True (PAY work items and the SRE On-call team). Runbook Health, Demo tab, Set up demo reads live Jira and Teams data instead when the site has a team linked to this space that owns PAY.\n\nApplied. Page is now version 2; receipt #1.\n\nNo step contradicts anything that shipped since the last review, every escalation contact is on the team, and the review is current.\n\nMark verified\n\nStarts a new review period at this moment and writes a verified receipt. Only people who can edit the page can do this.\n\nI reviewed every step\nMark verified\nFlag a step\nReceipts",
+  "pageAfter": {
+    "id": "65683",
+    "title": "TLS certificate rotation",
+    "version": {
+      "number": 2,
+      "message": "Still True: letsencrypt-staging -> acm-prod (step 1)",
+      "minorEdit": false,
+      "authorId": "712020:f4783bb0-8b9f-4ef4-92c3-aa1e05c46088",
+      "createdAt": "2026-12-22T09:48:20.689Z",
+      "ncsStepVersion": "2"
+    },
+    "body": "<p><em>DEMO DATA (Still True): fictional runbook for the demo workspace.</em></p><p>Use for the quarterly rotation of edge certificates.</p><h2>Page properties</h2><table data-layout=\"default\"><tbody><tr><td><p>Service owner</p></td><td><p>SRE On-call</p></td></tr><tr><td><p>Last reviewed</p></td><td><p><time datetime=\"2026-08-24\" /></p></td></tr></tbody></table><h2>Procedure</h2><ol start=\"1\"><li><p>Request a new certificate from the issuer <code>acm-prod</code>.</p></li><li><p>Upload the bundle to the edge load balancer.</p></li><li><p>Verify the chain with openssl s_client against the public hostname.</p></li><li><p>Record the new expiry date in the service catalog.</p></li></ol>"
+  }
+}

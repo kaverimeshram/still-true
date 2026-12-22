@@ -1,0 +1,13 @@
+Showing all the current installations and connections for your app.
+┌──────────────────────────────────────┬─────────────┬──────────────┬────────────────────────────────────────────┬─────────┬────────────┐
+│ Installation ID                      │ Environment │ Installed in │ Connected to                               │ Version │ Status     │
+├──────────────────────────────────────┼─────────────┼──────────────┼────────────────────────────────────────────┼─────────┼────────────┤
+│ 15d1f4a1-2dc6-4c94-8395-74b6077f2d70 │ production  │ Site         │ one-atlas-d4p4w.atlassian.net: Jira        │ 4       │ Up-to-date │
+├──────────────────────────────────────┼─────────────┼──────────────┼────────────────────────────────────────────┼─────────┼────────────┤
+│ 8907df67-8580-4cfc-a11b-87c5c6b7aa2a │ production  │ Site         │ one-atlas-d4p4w.atlassian.net: Confluence  │ 4       │ Up-to-date │
+├──────────────────────────────────────┼─────────────┼──────────────┼────────────────────────────────────────────┼─────────┼────────────┤
+│ c86bebac-8836-4b65-8f54-ed1ea53f99d6 │ production  │ Site         │ stilltrue-review.atlassian.net: Jira       │ 4       │ Up-to-date │
+├──────────────────────────────────────┼─────────────┼──────────────┼────────────────────────────────────────────┼─────────┼────────────┤
+│ ec4a3ed1-1b22-4874-aabf-88ca62e53fd8 │ production  │ Site         │ stilltrue-review.atlassian.net: Confluence │ 4       │ Up-to-date │
+└──────────────────────────────────────┴─────────────┴──────────────┴────────────────────────────────────────────┴─────────┴────────────┘
+View the full list in the developer console: https://developer.atlassian.com/console/myapps/3202e656-3a89-4243-ba8d-8c61536e5427/monitoring/installations
