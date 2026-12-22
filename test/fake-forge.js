@@ -135,6 +135,7 @@ const edges = (rows, after, field) => {
 };
 async function requestTeamworkGraph(query, variables, operationName) {
   assert.equal(operationName, /query\s+(\w+)/.exec(query)?.[1], 'operationName must name the operation in the query document');
+  assert.match(operationName, /^[A-Za-z0-9]{3,}_[A-Za-z0-9]{4,}$/, 'Teamwork Graph demands an operation name shaped [company]_[operation]');
   const field = FIELD.exec(query)?.[1];
   graphSite.calls.push({ field, variables });
   assert.ok(field, `fake graph has no field in: ${query.slice(0, 80)}`);

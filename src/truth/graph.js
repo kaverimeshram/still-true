@@ -22,11 +22,11 @@ const accountOf = (id) => /user\/(.+)$/.exec(id || '')?.[1] || id || null;
 
 const USER = '... on AtlassianUser { id accountId name }';
 const Q = {
-  owners: `query StillTrueOwners($id: ID!, $after: String) { confluencePageOwners(id: $id, first: ${PAGE_SIZE}, after: $after) { edges { node { ${USER} } } pageInfo { hasNextPage endCursor } } }`,
-  members: `query StillTrueMembers($teamAri: ID!, $after: String) { atlassianTeamMembers(teamAri: $teamAri, first: ${PAGE_SIZE}, after: $after) { edges { node { ${USER} } } pageInfo { hasNextPage endCursor } } }`,
-  work: `query StillTrueWork($spaceAri: ID!, $after: String) { jiraSpaceWorkItems(spaceAri: $spaceAri, first: ${PAGE_SIZE}, after: $after) { edges { node { ... on JiraWorkItem { id key summary resolvedAt webUrl status { name statusCategory { key } } } } } pageInfo { hasNextPage endCursor } } }`,
-  teams: `query StillTrueTeams($spaceAri: ID!, $after: String) { atlassianTeamsBySpace(spaceAri: $spaceAri, first: ${PAGE_SIZE}, after: $after) { edges { node { ... on AtlassianTeam { id displayName } } } pageInfo { hasNextPage endCursor } } }`,
-  spaces: `query StillTrueSpaces($teamAri: ID!, $after: String) { spacesByAtlassianTeam(teamAri: $teamAri, first: ${PAGE_SIZE}, after: $after) { edges { node { __typename ... on JiraSpace { id key name } ... on ConfluenceSpace { id key name } } } pageInfo { hasNextPage endCursor } } }`,
+  owners: `query StillTrue_Owners($id: ID!, $after: String) { confluencePageOwners(id: $id, first: ${PAGE_SIZE}, after: $after) { edges { node { ${USER} } } pageInfo { hasNextPage endCursor } } }`,
+  members: `query StillTrue_Members($teamAri: ID!, $after: String) { atlassianTeamMembers(teamAri: $teamAri, first: ${PAGE_SIZE}, after: $after) { edges { node { ${USER} } } pageInfo { hasNextPage endCursor } } }`,
+  work: `query StillTrue_Work($spaceAri: ID!, $after: String) { jiraSpaceWorkItems(spaceAri: $spaceAri, first: ${PAGE_SIZE}, after: $after) { edges { node { ... on JiraWorkItem { id key summary resolvedAt webUrl status { name statusCategory { key } } } } } pageInfo { hasNextPage endCursor } } }`,
+  teams: `query StillTrue_Teams($spaceAri: ID!, $after: String) { atlassianTeamsBySpace(spaceAri: $spaceAri, first: ${PAGE_SIZE}, after: $after) { edges { node { ... on AtlassianTeam { id displayName } } } pageInfo { hasNextPage endCursor } } }`,
+  spaces: `query StillTrue_Spaces($teamAri: ID!, $after: String) { spacesByAtlassianTeam(teamAri: $teamAri, first: ${PAGE_SIZE}, after: $after) { edges { node { __typename ... on JiraSpace { id key name } ... on ConfluenceSpace { id key name } } } pageInfo { hasNextPage endCursor } } }`,
 };
 
 /** One graph answer -> { nodes, hasNext, cursor } | { denied } | { failed }. */
