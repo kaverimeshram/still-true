@@ -50,6 +50,12 @@ export const confluence = {
     return { id: String(s.id), key: s.key, name: s.name };
   },
 
+  /** Creates a global space as the viewer, who becomes its admin. */
+  async createSpace({ key, name }) {
+    const s = await call(route`/wiki/api/v2/spaces`, { method: 'POST', body: JSON.stringify({ key, name }) });
+    return { id: String(s.id), key: s.key, name: s.name };
+  },
+
   /** Space admin right, read from the viewer's own operations on the space. */
   async canAdminSpace(key) {
     const space = await confluence.spaceByKey(key);

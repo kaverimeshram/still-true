@@ -4,7 +4,7 @@
 // every state change writes a receipt.
 import { hashObject } from '../core/hash.js';
 import { ConfluenceError } from '../core/confluence.js';
-import { buildDemoRunbooks, DEMO_LABEL } from '../core/seed.js';
+import { buildDemoData, buildDemoRunbooks, demoFacts, DEMO_LABEL, DEMO_SPACE } from '../core/seed.js';
 import { hasToken, parsePage, replaceInStep } from './adf.js';
 import { evaluate, verdictLabel } from './engine.js';
 import { createGraph, isAri, projectAri, spaceAri } from './graph.js';
@@ -27,12 +27,15 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
     const config = await store.getConfig(space.key);
     const parsed = parsePage(page.doc);
     const reviewed = await store.reviewedFor(pageId, { property: parsed.lastReviewed, createdAt: page.createdAt });
+    // A space in demo mode reads the labelled demo dataset in place of Teamwork Graph; the engine below is the same.
+    const demo = config.demo ? await store.demoData() : null;
+    if (config.demo && !demo) throw new Error('The demo dataset is missing. Press Set up demo on Runbook Health to restore it.');
     const graph = createGraph({ request: twg, cache: ctx.graphCache });
-    const [workItems, members, owners] = await Promise.all([
-      graph.workItems(config.jiraProjects.map((x) => x.ari)),
-      graph.members(config.owningTeamAri, config.owningTeamName),
-      graph.owners(ctx.cloudId, pageId),
-    ]);
+    const { workItems, members, owners } = demo ? demoFacts(demo) : Object.fromEntries(await Promise.all([
+      graph.workItems(config.jiraProjects.map((x) => x.ari)).then((r) => ['workItems', r]),
+      graph.members(config.owningTeamAri, config.owningTeamName).then((r) => ['members', r]),
+      graph.owners(ctx.cloudId, pageId).then((r) => ['owners', r]),
+    ]));
     const result = evaluate({
       page, parsed, facts: { workItems, members, owners }, config,
       flags: await store.flagsFor(pageId), dismissed: await store.dismissedFor(pageId, page.version),
@@ -43,7 +46,9 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
       verdict: result.verdict, label: verdictLabel(result), staleCount: result.staleCount,
       reviewedAt: result.reviewedAt, reviewedSource: result.reviewedSource,
       findings: result.findings, dismissed: result.dismissed,
-      owners: owners.rows.map((o) => o.name || o.accountId), projects: config.jiraProjects.map((x) => x.key || `project ${x.ari.split('/').pop()}`),
+      demo: !!demo,
+      owners: owners.rows.map((o) => o.name || o.accountId),
+      projects: config.jiraProjects.map((x) => (x.key || `project ${x.ari.split('/').pop()}`) + (demo ? ' (demo data)' : '')),
       steps: parsed.steps.map((s) => ({ index: s.index, label: s.label, text: s.text })),
       computedAt: now().toISOString(), computedBy: ctx.accountId || null,
     };
@@ -231,21 +236,36 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
     },
 
     // --- demo -------------------------------------------------------------
-    async loadDemo({ spaceKey, contactAccountId, contactName }, ctx) {
-      if (!(await confluence.canAdminSpace(spaceKey))) return fail(`Only a space admin of ${spaceKey} can load demo runbooks.`);
-      const space = await confluence.spaceByKey(spaceKey);
+    // One click: the SRE space (created when absent), six labelled runbook pages, and the
+    // demo dataset (PAY work, SRE On-call team) that the space then reads in place of Teamwork Graph.
+    async setupDemo(_, ctx) {
+      let space, createdSpace = false;
+      try {
+        space = await confluence.spaceByKey(DEMO_SPACE.key);
+        if (!(await confluence.canAdminSpace(space.key))) return fail(`Only a space admin of ${space.key} can set up the demo.`);
+      } catch (e) {
+        if (!(e instanceof ConfluenceError && e.status === 404)) throw e;
+        space = await confluence.createSpace(DEMO_SPACE);
+        createdSpace = true;
+      }
       const tracked = await store.demoPages();
       const created = [], reused = [];
-      for (const rb of buildDemoRunbooks({ contactAccountId: contactAccountId || ctx.accountId, contactName: contactName || 'Priya Nair', now: now().getTime() })) {
+      const nowMs = now().getTime();
+      await Promise.all(buildDemoRunbooks({ contactAccountId: ctx.accountId, contactName: 'Priya Nair', now: nowMs }).map(async (rb) => {
         const existing = (await confluence.findByTitle(rb.title, space.key))[0];
-        if (existing) { reused.push(existing.title); continue; }
+        if (existing) { reused.push(existing.title); return; }
         const page = await confluence.createPage({ spaceId: space.id, title: rb.title, doc: rb.doc });
         await confluence.addLabel(page.id, DEMO_LABEL);
         tracked.push({ id: page.id, title: page.title, spaceKey: space.key });
         created.push(page.title);
-      }
+      }));
       await store.setDemoPages(tracked);
-      return { ok: true, created, reused };
+      const current = await store.rawConfig(space.key);
+      const previous = (await store.demoData())?.previousConfig ?? (current?.demo ? null : current);
+      const data = buildDemoData({ now: nowMs, spaceKey: space.key, previousConfig: previous });
+      await store.setDemoData(data);
+      await store.saveConfig(space.key, { jiraProjects: [{ ari: data.project.ari, key: data.project.key }], owningTeamAri: data.team.ari, owningTeamName: data.team.name, demo: true });
+      return { ok: true, space: space.key, createdSpace, created, reused, project: data.project.key, team: data.team.name };
     },
 
     async purgeDemo(_, ctx) {
@@ -260,7 +280,16 @@ export function createRunbooks({ confluence, twg, store, now = () => new Date() 
         await store.dropCached(pg.id); await store.resolveFlags(pg.id); await store.clearDismissals(pg.id);
       }
       await store.setDemoPages(tracked.filter((t) => kept.some((k) => k.startsWith(t.title))));
-      return kept.length ? { ok: false, removed, errors: kept } : { ok: true, removed };
+      if (kept.length) return { ok: false, removed, errors: kept };
+      // The space goes back to the settings it had before the demo; settings an admin saved over the demo stay.
+      const data = await store.demoData();
+      if (data) {
+        if ((await store.rawConfig(data.spaceKey))?.demo) {
+          if (data.previousConfig) await store.saveConfig(data.spaceKey, data.previousConfig); else await store.dropConfig(data.spaceKey);
+        }
+        await store.clearDemoData();
+      }
+      return { ok: true, removed };
     },
   };
 }

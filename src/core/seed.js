@@ -1,9 +1,14 @@
-// Labelled demo runbooks for "Load demo runbooks". Six pages with a Last reviewed
-// page property months back. Tokens in steps line up with the work items that
-// seed/jira-seed.mjs creates, so three of the six pages read STALE against a
-// freshly seeded PAY project. Escalation contact is the account the loader
-// picks: leave it out of the owning team and R2 fires.
+// Labelled demo data for "Set up demo": six runbook pages with a Last reviewed
+// page property months back, plus the demo dataset (a PAY project with the 30
+// work items of seed/jira-plan.mjs and an SRE On-call team) that stands in for
+// Teamwork Graph reads on a site that has no Jira project or team yet. Tokens in
+// steps line up with those work items, so four of the six pages read STALE and
+// two TRUSTED. The escalation contact is the account that sets the demo up; it is
+// not a member of the demo team, so R2 fires.
+import { buildPlan } from '../../seed/jira-plan.mjs';
+
 export const DEMO_LABEL = 'runbook';
+export const DEMO_SPACE = { key: 'SRE', name: 'SRE Runbooks (demo)' };
 export const DEMO_BANNER = 'DEMO DATA (Still True): fictional runbook for the demo workspace.';
 
 const DAY = 86_400_000;
@@ -95,3 +100,32 @@ export function buildDemoRunbooks({ contactAccountId, contactName, now = Date.no
       ] }) },
   ];
 }
+
+const HOUR = 3_600_000;
+const DEMO_TEAM_MEMBERS = [
+  { accountId: 'still-true-demo-dana', name: 'Dana Whitfield' },
+  { accountId: 'still-true-demo-marcus', name: 'Marcus Oyelaran' },
+  { accountId: 'still-true-demo-ines', name: 'Ines Carvalho' },
+];
+
+/**
+ * The dataset the rule engine reads in place of Teamwork Graph when a space is in demo mode.
+ * Rows carry the exact shape createGraph() returns, so the engine cannot tell them from live reads.
+ */
+export function buildDemoData({ now = Date.now(), spaceKey = DEMO_SPACE.key, previousConfig = null } = {}) {
+  const project = { ari: 'demo:project/PAY', key: 'PAY', name: 'Payments (demo data)' };
+  const workItems = buildPlan().map((p, i) => ({
+    key: `PAY-${i + 1}`, summary: p.summary, statusName: p.done ? 'Done' : 'To Do', statusCategory: p.done ? 'done' : 'new',
+    resolvedAt: p.done ? new Date(now - (i + 1) * HOUR).toISOString() : null, webUrl: null,
+  }));
+  return {
+    spaceKey, createdAt: new Date(now).toISOString(), previousConfig, project, workItems,
+    team: { ari: 'demo:team/sre-on-call', name: 'SRE On-call (demo data)', members: DEMO_TEAM_MEMBERS },
+  };
+}
+
+export const demoFacts = (d) => ({
+  workItems: { status: 'ok', rows: d.workItems, truncated: false },
+  members: { status: 'ok', teamName: d.team.name, rows: d.team.members },
+  owners: { status: 'ok', rows: [d.team.members[0]] },
+});

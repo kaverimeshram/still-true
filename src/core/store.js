@@ -89,10 +89,13 @@ export function createStore({ kv, now = () => new Date(), idGen }) {
         jiraProjects: config.jiraProjects || [], owningTeamAri: config.owningTeamAri || null, owningTeamName: config.owningTeamName || null,
         reviewAgeDays: config.reviewAgeDays ?? DEFAULTS.reviewAgeDays, churnThreshold: config.churnThreshold ?? DEFAULTS.churnThreshold,
         changeVerbs: config.changeVerbs?.length ? config.changeVerbs : DEFAULTS.changeVerbs,
+        ...(config.demo ? { demo: true } : {}),
       };
       await kv.set(`config:${spaceKey}`, next);
       return { ...next, spaceKey };
     },
+    async rawConfig(spaceKey) { return (await kv.get(`config:${spaceKey}`)) || null; },
+    async dropConfig(spaceKey) { await kv.delete(`config:${spaceKey}`); },
     async listConfigs() { return (await kv.queryPrefix('config:')).map((r) => ({ ...r.value, spaceKey: r.key.slice(7) })); },
 
     async cacheRunbook(record) { await kv.set(`runbook:${record.pageId}`, record); return record; },
@@ -144,6 +147,9 @@ export function createStore({ kv, now = () => new Date(), idGen }) {
 
     async demoPages() { return (await kv.get('demo:pages')) || []; },
     async setDemoPages(list) { await kv.set('demo:pages', list); },
+    async demoData() { return (await kv.get('demo:data')) || null; },
+    async setDemoData(data) { await kv.set('demo:data', data); },
+    async clearDemoData() { await kv.delete('demo:data'); },
   };
   return store;
 }

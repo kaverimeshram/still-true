@@ -1,5 +1,5 @@
 // Still True: Runbook Health (UI Kit, render: native). Every runbook the viewer can
-// see, sorted by severity; settings per space, the receipt chain, and the demo loader.
+// see, sorted by severity; settings per space, the receipt chain, and the one-click demo.
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
   Text, Heading, Button, Stack, Inline, Box, SectionMessage, DynamicTable, Textfield, Strong, Code,
@@ -12,7 +12,7 @@ const FILTERS = ['ALL', 'STALE', 'UNKNOWN', 'REVIEW', 'TRUSTED'];
 const Col = ({ children }) => <Stack space="space.200">{children}</Stack>;
 const Notice = ({ n }) => (n ? <SectionMessage appearance={n.appearance}><Text>{safeText(n.text)}</Text></SectionMessage> : null);
 
-function Runbooks({ notice, setNotice }) {
+function Runbooks({ demo }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [space, setSpace] = useState('');
@@ -38,7 +38,7 @@ function Runbooks({ notice, setNotice }) {
 
   return (
     <Col>
-      <Notice n={notice} />
+      {data.runbooks.some((r) => r.demo) ? <SectionMessage appearance="info" title="Demo data"><Text>The PAY work items and the SRE On-call team behind these verdicts are a labelled demo dataset stored in Still True. The same rules read live Jira and Teams data in any space you map in Settings. Reset demo on the Demo tab removes it.</Text></SectionMessage> : null}
       {graphSilent ? <SectionMessage appearance="warning" title="The graph was silent for some runbooks"><Stack space="space.100"><Text>Those runbooks show UNKNOWN, not TRUSTED.</Text>{adminSteps}</Stack></SectionMessage> : null}
       <Inline space="space.100" alignBlock="center">
         <Textfield placeholder="Space key, for example SRE (blank for all)" value={space} onChange={(e) => setSpace(e.target.value)} />
@@ -52,7 +52,8 @@ function Runbooks({ notice, setNotice }) {
           <Stack space="space.050">
             <Text>Still True checks pages that carry the label <Code>runbook</Code>.</Text>
             <Text>1. Open a runbook page in Confluence. 2. Add the label runbook (page menu, Labels). 3. Come back and press Check now.</Text>
-            <Text>No runbooks yet? Open the Demo tab and load the labelled demo runbooks.</Text>
+            <Text>No runbooks yet? One click creates the SRE space with six labelled demo runbooks, a PAY project and the SRE On-call team, and checks them.</Text>
+            <Inline space="space.100"><Button appearance="primary" isDisabled={demo.busy} onClick={demo.setup}>Set up demo</Button></Inline>
           </Stack>
         </SectionMessage>
       ) : (
@@ -136,6 +137,7 @@ function Settings({ setNotice }) {
       {info ? (
         <Stack space="space.150">
           {!info.canAdmin ? <SectionMessage appearance="warning"><Text>You are not an admin of {safeText(info.space.key)}, so you can read these settings but not save them.</Text></SectionMessage> : null}
+          {info.config.demo ? <SectionMessage appearance="info" title="This space reads the labelled demo dataset"><Text>Saving settings below switches {safeText(info.space.key)} to live Jira and Teams reads. Reset demo on the Demo tab restores what was here before.</Text></SectionMessage> : null}
           {info.teamsStatus !== 'ok' ? <SectionMessage appearance="warning" title="Teams could not be read">{info.teamsError ? <Text>{safeText(info.teamsError)}</Text> : null}{adminSteps}</SectionMessage> : null}
           {info.teamsStatus === 'ok' && info.teams.length === 0 ? <SectionMessage appearance="info"><Text>No team is linked to this space in Atlassian Teams. Link a team to the space, or paste a team ARI below.</Text></SectionMessage> : null}
           {info.teams.map((t) => (
@@ -193,33 +195,36 @@ function Receipts() {
   );
 }
 
-function Demo({ setNotice }) {
-  const [f, setF] = useState({ spaceKey: '', contactAccountId: '', contactName: 'Priya Nair' });
-  const [busy, setBusy] = useState(false);
-  const run = async (fn, ok) => {
-    setBusy(true);
-    try {
-      const r = await fn();
-      setNotice(r.ok === false ? { appearance: 'error', text: r.errors.join('; ') } : { appearance: 'success', text: ok(r) });
-    } catch (e) { setNotice({ appearance: 'error', text: e.message || 'failed' }); } finally { setBusy(false); }
-  };
+function Demo({ demo }) {
   return (
     <Col>
-      <Text>Loads six fictional runbooks (labelled DEMO DATA) into a space you administer, each with a Last reviewed date months back. Pair them with the PAY work items from the Jira seed script to see three go STALE.</Text>
-      <Textfield placeholder="Space key you administer, for example SRE" value={f.spaceKey} onChange={(e) => setF({ ...f, spaceKey: e.target.value })} />
-      <Text>Escalation contact on the Payments and DR pages. Use the account id of someone who is not in the owning team to see the escalation finding.</Text>
-      <Textfield placeholder="Contact account id (blank uses you)" value={f.contactAccountId} onChange={(e) => setF({ ...f, contactAccountId: e.target.value })} />
-      <Textfield placeholder="Contact name shown on the page" value={f.contactName} onChange={(e) => setF({ ...f, contactName: e.target.value })} />
+      <Text>One click sets up everything a first look needs, no Jira project, team or ids to enter: the SRE space (created if the site has none), six fictional runbooks labelled DEMO DATA, a PAY project with 30 work items (14 Done) and an SRE On-call team. The demo dataset is stored in Still True and read by the same rules that read live Jira and Teams data, so four runbooks show STALE and two TRUSTED straight away.</Text>
       <Inline space="space.100">
-        <Button appearance="primary" isDisabled={busy || !f.spaceKey.trim()} onClick={() => run(() => invoke('loadDemo', { ...f, spaceKey: f.spaceKey.trim(), contactAccountId: f.contactAccountId.trim() || undefined }), (r) => `Created ${r.created.length} demo runbook(s), reused ${r.reused.length}.`)}>Load demo runbooks</Button>
-        <Button isDisabled={busy} onClick={() => run(() => invoke('purgeDemo', {}), (r) => `Removed ${r.removed.length} demo page(s). Receipts stay in the chain.`)}>Purge demo</Button>
+        <Button appearance="primary" isDisabled={demo.busy} onClick={demo.setup}>Set up demo</Button>
+        <Button isDisabled={demo.busy} onClick={demo.reset}>Reset demo</Button>
       </Inline>
+      <Text>Reset demo deletes the demo pages and the demo dataset and restores the space settings that were there before. Receipts stay in the chain.</Text>
     </Col>
   );
 }
 
 const App = () => {
   const [notice, setNotice] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [rev, setRev] = useState(0);
+  const run = async (name, ok) => {
+    setBusy(true); setNotice({ appearance: 'info', text: name === 'setupDemo' ? 'Setting up the demo space, pages and dataset. This takes a few seconds.' : 'Resetting the demo.' });
+    try {
+      const r = await invoke(name, {});
+      setNotice(r.ok === false ? { appearance: 'error', text: r.errors.join('; ') } : { appearance: 'success', text: ok(r) });
+      if (r.ok !== false) setRev((n) => n + 1);
+    } catch (e) { setNotice({ appearance: 'error', text: e.message || 'failed' }); } finally { setBusy(false); }
+  };
+  const demo = {
+    busy,
+    setup: () => run('setupDemo', (r) => `Demo ready in space ${r.space}${r.createdSpace ? ' (created)' : ''}: ${r.created.length} runbook(s) created, ${r.reused.length} reused, Jira project ${r.project} and team ${r.team} loaded as labelled demo data. Open the Runbooks tab.`),
+    reset: () => run('purgeDemo', (r) => `Removed ${r.removed.length} demo page(s) and the demo dataset. Receipts stay in the chain.`),
+  };
   return (
     <Stack space="space.200">
       <Heading size="large">Still True: Runbook Health</Heading>
@@ -227,10 +232,10 @@ const App = () => {
       <Notice n={notice} />
       <Tabs id="still-true-tabs">
         <TabList><Tab>Runbooks</Tab><Tab>Settings</Tab><Tab>Receipts</Tab><Tab>Demo</Tab></TabList>
-        <TabPanel><Runbooks notice={null} setNotice={setNotice} /></TabPanel>
+        <TabPanel><Runbooks key={rev} demo={demo} /></TabPanel>
         <TabPanel><Settings setNotice={setNotice} /></TabPanel>
         <TabPanel><Receipts /></TabPanel>
-        <TabPanel><Demo setNotice={setNotice} /></TabPanel>
+        <TabPanel><Demo demo={demo} /></TabPanel>
       </Tabs>
     </Stack>
   );

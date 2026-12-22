@@ -59,6 +59,7 @@ const App = () => {
         Checked just now as you. Last reviewed {day(rb.reviewedAt)} ({rb.reviewedSource}), page version {rb.pageVersion}.
         {rb.projects?.length ? ` Jira: ${rb.projects.map(safeText).join(', ')}.` : ''}
       </Text>
+      {rb.demo ? <SectionMessage appearance="info"><Text>Demo data: the PAY work items and the SRE On-call team quoted here are a labelled demo dataset stored in Still True. The same rules read live Jira and Teams data elsewhere.</Text></SectionMessage> : null}
       {notice ? <SectionMessage appearance={notice.appearance}><Text>{safeText(notice.text)}</Text></SectionMessage> : null}
 
       {mode === 'main' && (

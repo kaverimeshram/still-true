@@ -356,38 +356,138 @@ test('receipt chain verifies after real actions and fails when a receipt is edit
   assert.deepEqual([cut.ok, cut.reason], [false, 'receipts missing after head']);
 });
 
-test('demo: only a space admin loads, six labelled pages appear once, then purge removes them and keeps receipts', async () => {
-  world({ settings: false });
-  for (const id of [...site.pages.keys()]) site.pages.delete(id);
-  site.adminOf.clear();
-  assert.match((await callAs(SAKIB, 'loadDemo', { spaceKey: 'SRE' })).errors[0], /space admin/);
-  site.adminOf.add('SRE');
-  const load = await callAs(KAMAL, 'loadDemo', { spaceKey: 'SRE', contactAccountId: PRIYA, contactName: 'Priya Nair' });
-  assert.equal(load.created.length, 6);
+// --- Set up demo: one click, no ids, no Jira project, no team ---------------------------------
+const VERDICTS = { 'Payments DB failover': 'STALE', 'Kafka consumer lag': 'STALE', 'TLS certificate rotation': 'STALE', 'DR restore': 'STALE', 'Auth0 degradation': 'TRUSTED', 'CDN purge': 'TRUSTED' };
+const bare = () => { site.reset(); graphSite.reset(); mem._map.clear(); };
+const runbooksOf = async () => Object.fromEntries((await callAs(KAMAL, 'listRunbooks', {})).runbooks.map((x) => [x.title, x]));
+
+test('demo: on a bare site one click creates the SRE space, six labelled pages and the dataset, and reads them without any graph call', async () => {
+  bare();
+  const r = await callAs(KAMAL, 'setupDemo', {});
+  assert.deepEqual([r.ok, r.space, r.createdSpace, r.created.length, r.reused.length, r.project, r.team], [true, 'SRE', true, 6, 0, 'PAY', 'SRE On-call (demo data)']);
+  assert.ok(site.spaces.has('SRE'));
+  assert.equal(site.pages.size, 6);
   assert.ok([...site.pages.values()].every((p) => p.labels.has('runbook')));
-  const again = await callAs(KAMAL, 'loadDemo', { spaceKey: 'SRE' });
-  assert.deepEqual([again.created.length, again.reused.length], [0, 6]);
-  const before = (await callAs(KAMAL, 'listRunbooks', { spaceKey: 'SRE' })).runbooks;
-  assert.equal(before.length, 6);
-  const purge = await callAs(KAMAL, 'purgeDemo', {});
-  assert.equal(purge.ok, true); assert.equal(purge.removed.length, 6);
-  assert.equal(site.pages.size, 0);
-  assert.equal((await callAs(KAMAL, 'listRunbooks', {})).runbooks.length, 0);
-  site.adminOf.clear();
-  await callAs(KAMAL, 'loadDemo', { spaceKey: 'SRE' });
-  assert.match((await callAs(KAMAL, 'purgeDemo', {})).errors?.[0] || 'ok', /ok|space admin/);
+  const list = await runbooksOf();
+  assert.deepEqual(Object.fromEntries(Object.entries(list).map(([t, x]) => [t, x.verdict])), VERDICTS);
+  assert.ok(Object.values(list).every((x) => x.demo === true && x.projects.join() === 'PAY (demo data)'));
+  assert.equal(graphSite.calls.length, 0, 'demo mode must not touch Teamwork Graph');
+  const pay = (await callAs(KAMAL, 'getRunbook', { pageId: list['Payments DB failover'].pageId })).runbook;
+  assert.equal(pay.label, 'STALE (3)');
+  const rename = pay.findings.find((f) => f.evidence.key === 'PAY-2');
+  assert.equal(rename.evidence.summary, 'Rename Payments Worker Health dashboard to svc-payments-consumer');
+  assert.deepEqual(rename.suggestion, { before: 'Payments Worker Health', after: 'svc-payments-consumer', basis: 'rename' });
+  const esc = pay.findings.find((f) => f.rule === 'ESCALATION_GONE');
+  assert.equal(esc.evidence.accountId, KAMAL);
+  assert.equal(esc.evidence.team, 'SRE On-call (demo data)');
 });
 
-test('demo pages seeded with the loader as contact read STALE x3 once the SRE team and PAY are mapped (end to end)', async () => {
-  for (const id of [...site.pages.keys()]) site.pages.delete(id);
-  await callAs(KAMAL, 'loadDemo', { spaceKey: 'SRE', contactAccountId: PRIYA, contactName: 'Priya Nair' });
-  for (const p of site.pages.values()) graphSite.owners.set(ari.page(p.id), [user(KAMAL, 'Kamal')]);
-  const r = (await callAs(KAMAL, 'listRunbooks', { spaceKey: 'SRE' })).runbooks;
-  const by = Object.fromEntries(r.map((x) => [x.title, x.verdict]));
-  assert.deepEqual(by, {
-    'Payments DB failover': 'STALE', 'Kafka consumer lag': 'STALE', 'TLS certificate rotation': 'STALE',
-    'DR restore': 'STALE', 'Auth0 degradation': 'TRUSTED', 'CDN purge': 'TRUSTED',
-  });
+test('demo: the same pages read the same verdicts and rules on live Jira and Teams data as on the demo dataset', async () => {
+  const rulesByTitle = async () => Object.fromEntries(Object.entries(await runbooksOf()).map(([t, x]) => [t, x.findings.map((f) => f.rule).sort().join()]));
+  await world();
+  const live = await rulesByTitle();
+  assert.ok(graphSite.calls.length > 0);
+  bare();
+  await callAs(KAMAL, 'setupDemo', {});
+  assert.deepEqual(await rulesByTitle(), live);
+});
+
+test('demo: apply suggestion, receipt and the byline work on demo data exactly as on live data', async () => {
+  bare();
+  await callAs(KAMAL, 'setupDemo', {});
+  const tls = (await runbooksOf())['TLS certificate rotation'];
+  const rb = (await callAs(KAMAL, 'getRunbook', {}, { content: { id: tls.pageId } })).runbook;
+  assert.equal(rb.demo, true);
+  assert.equal(rb.findings[0].evidence.key, 'PAY-4');
+  const applied = await callAs(KAMAL, 'applyFinding', { findingId: rb.findings[0].id }, { content: { id: tls.pageId } });
+  assert.equal(applied.ok, true, JSON.stringify(applied));
+  assert.match(textOf(site.pages.get(tls.pageId).doc), /issuer acm-prod\./);
+  assert.equal((await callAs(KAMAL, 'getRunbook', { pageId: tls.pageId })).runbook.verdict, 'TRUSTED');
+  const rovo = await index.checkRunbook({ title: 'Kafka consumer lag' }, { accountId: KAMAL, cloudId: CLOUD });
+  assert.equal(rovo.verdict, 'STALE');
+  assert.match(rovo.dataSource, /Labelled demo dataset/);
+  assert.equal(rovo.findings[0].evidence.key, 'PAY-3');
+  const bylineTitle = (await index.bylineProps({ extension: { content: { id: tls.pageId } } })).title;
+  assert.match(bylineTitle, /^TRUSTED/);
+});
+
+test('demo: running it twice reuses the pages; Reset removes pages and dataset and restores the settings the space had before', async () => {
+  await world();
+  const live = await callAs(KAMAL, 'listConfigs');
+  const first = await callAs(KAMAL, 'setupDemo', {});
+  assert.deepEqual([first.ok, first.createdSpace, first.created.length, first.reused.length], [true, false, 0, 6]);
+  const second = await callAs(KAMAL, 'setupDemo', {});
+  assert.equal(second.reused.length, 6);
+  assert.equal((await callAs(KAMAL, 'getSettings', { spaceKey: 'SRE' })).config.demo, true);
+  assert.equal((await callAs(KAMAL, 'purgeDemo', {})).ok, true);
+  const back = (await callAs(KAMAL, 'getSettings', { spaceKey: 'SRE' })).config;
+  assert.equal(back.demo, undefined);
+  assert.equal(back.owningTeamAri, TEAM);
+  assert.deepEqual(back.jiraProjects, live.configs[0].jiraProjects);
+  assert.equal(mem._map.has('demo:data'), false);
+  const rb = await get('Payments DB failover');
+  assert.equal(rb.demo, false, 'after Reset the space reads live Teamwork Graph data again');
+  assert.equal(rb.verdict, 'STALE');
+});
+
+test('demo: Reset deletes the pages Set up created, drops the demo config and keeps receipts', async () => {
+  bare();
+  await callAs(KAMAL, 'setupDemo', {});
+  const tls = (await runbooksOf())['TLS certificate rotation'];
+  await callAs(KAMAL, 'applyFinding', { pageId: tls.pageId, findingId: tls.findings[0].id });
+  const purge = await callAs(KAMAL, 'purgeDemo', {});
+  assert.deepEqual([purge.ok, purge.removed.length, site.pages.size], [true, 6, 0]);
+  assert.equal((await callAs(KAMAL, 'listConfigs')).configs.length, 0);
+  assert.equal((await callAs(KAMAL, 'verifyReceipts')).receipts, 1);
+  const again = await callAs(KAMAL, 'setupDemo', {});
+  assert.deepEqual([again.created.length, again.createdSpace], [6, false]);
+});
+
+test('demo: refused for a non-admin of an existing SRE space and when the space cannot be created; nothing is written', async () => {
+  await world({ settings: false });
+  site.adminOf.clear();
+  assert.match((await callAs(SAKIB, 'setupDemo', {})).errors[0], /space admin of SRE/);
+  assert.equal(mem._map.has('demo:data'), false);
+  bare();
+  site.createSpaceFails = 403;
+  const r = await callAs(KAMAL, 'setupDemo', {});
+  assert.equal(r.ok, false);
+  assert.match(r.errors[0], /403/);
+  assert.equal(site.pages.size, 0);
+  assert.equal(mem._map.size, 0);
+});
+
+test('demo: only a space admin can Reset', async () => {
+  bare();
+  await callAs(KAMAL, 'setupDemo', {});
+  site.adminOf.clear();
+  assert.match((await callAs(SAKIB, 'purgeDemo', {})).errors[0], /space admin of SRE/);
+  assert.equal(site.pages.size, 6);
+  assert.equal(mem._map.has('demo:data'), true);
+});
+
+test('demo: saving real settings switches the space to live reads; a lost dataset reads UNKNOWN, never TRUSTED', async () => {
+  await world({ settings: false });
+  await callAs(KAMAL, 'setupDemo', {});
+  mem._map.delete('demo:data');
+  const lost = await runbooksOf();
+  assert.ok(Object.values(lost).every((x) => x.verdict === 'UNKNOWN' && /demo dataset is missing/.test(x.findings[0].evidence.detail)));
+  await callAs(KAMAL, 'setupDemo', {});
+  graphSite.calls.length = 0;
+  assert.equal((await configure()).ok, true);
+  const live = await runbooksOf();
+  assert.ok(graphSite.calls.length > 0);
+  assert.ok(Object.values(live).every((x) => x.demo === false));
+  assert.equal((await callAs(KAMAL, 'getSettings', { spaceKey: 'SRE' })).config.demo, undefined);
+});
+
+test('demo: the Rovo list action counts four STALE of six on a freshly set up site', async () => {
+  bare();
+  await callAs(KAMAL, 'setupDemo', {});
+  const stale = await index.listStaleRunbooks({}, { accountId: KAMAL, cloudId: CLOUD });
+  assert.equal(stale.checked, 6);
+  assert.equal(stale.runbooks.length, 4);
+  assert.deepEqual(stale.runbooks.map((r) => r.verdict), ['STALE', 'STALE', 'STALE', 'STALE']);
 });
 
 test('every resolver call survives a missing page context with a message, not a stack', async () => {

@@ -45,10 +45,10 @@ export const ari = {
 // adminOf: space keys the viewer administers; hidden: pageIds the viewer cannot see.
 export const site = {
   spaces: new Map(), pages: new Map(), calls: [], nextId: 1000,
-  adminOf: new Set(), readOnly: new Set(), hidden: new Set(), putFails: null,
+  adminOf: new Set(), readOnly: new Set(), hidden: new Set(), putFails: null, createSpaceFails: null,
   reset() {
     this.spaces.clear(); this.pages.clear(); this.calls.length = 0; this.nextId = 1000;
-    this.adminOf = new Set(); this.readOnly = new Set(); this.hidden = new Set(); this.putFails = null;
+    this.adminOf = new Set(); this.readOnly = new Set(); this.hidden = new Set(); this.putFails = null; this.createSpaceFails = null;
   },
 };
 // Teamwork Graph. silent: GraphQL fields answered 200 with no rows (missing scope).
@@ -103,6 +103,14 @@ async function requestConfluence(r, opts = {}) {
     const id = String(site.nextId++);
     site.pages.set(id, { id, title: b.title, spaceId: b.spaceId, version: 1, createdAt: new Date().toISOString(), doc: JSON.parse(b.body.value), labels: new Set() });
     return json(200, { id, title: b.title });
+  }
+  if (url === '/wiki/api/v2/spaces' && method === 'POST') {
+    const b = JSON.parse(opts.body);
+    if (site.createSpaceFails) return json(site.createSpaceFails, { message: 'no permission to create spaces' });
+    if (site.spaces.has(b.key)) return json(400, { message: 'key taken' });
+    const s = { id: String(site.nextId++), key: b.key, name: b.name };
+    site.spaces.set(b.key, s); site.adminOf.add(b.key);
+    return json(201, s);
   }
   if ((m = /^\/wiki\/api\/v2\/spaces\/(\d+)$/.exec(url))) { const s = spaceById(m[1]); return s ? json(200, s) : json(404, {}); }
   if ((m = /^\/wiki\/api\/v2\/spaces\?keys=([^&]+)&limit=1$/.exec(url))) { const s = site.spaces.get(decodeURIComponent(m[1])); return json(200, { results: s ? [s] : [] }); }

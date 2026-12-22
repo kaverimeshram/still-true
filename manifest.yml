@@ -142,6 +142,8 @@ permissions:
     - write:page:confluence
     - delete:page:confluence
     - read:space:confluence
+    # Set up demo creates the SRE demo space when the site has none.
+    - write:space:confluence
     - read:label:confluence
     - write:label:confluence
     - read:content-details:confluence

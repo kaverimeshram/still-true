@@ -83,7 +83,7 @@ resolver.define('flagStep', guard(async ({ payload, context }) => runbooks.flagS
 resolver.define('dismissFinding', guard(async ({ payload, context }) => runbooks.dismiss({ pageId: pageIdOf(context, payload), findingId: String(payload?.findingId || ''), reason: payload?.reason }, ctxOf(context, payload))));
 resolver.define('getSettings', guard(async ({ payload, context }) => ({ ok: true, ...(await runbooks.settings({ spaceKey: String(payload?.spaceKey || '') }, ctxOf(context, payload))) })));
 resolver.define('saveSettings', guard(async ({ payload, context }) => runbooks.saveSettings({ ...payload, spaceKey: String(payload?.spaceKey || '') }, ctxOf(context, payload))));
-resolver.define('loadDemo', guard(async ({ payload, context }) => runbooks.loadDemo({ spaceKey: String(payload?.spaceKey || ''), contactAccountId: payload?.contactAccountId, contactName: payload?.contactName }, ctxOf(context, payload))));
+resolver.define('setupDemo', guard(async ({ payload, context }) => runbooks.setupDemo({}, ctxOf(context, payload))));
 resolver.define('purgeDemo', guard(async ({ payload, context }) => runbooks.purgeDemo({}, ctxOf(context, payload))));
 resolver.define('listReceipts', guard(async () => ({ ok: true, receipts: (await store.listReceipts()).slice(-50).reverse() })));
 resolver.define('verifyReceipts', guard(async () => ({ ok: true, ...(await store.verifyChain()) })));
@@ -124,6 +124,7 @@ const quote = (f) => ({
 const summary = (r) => ({
   pageId: r.pageId, title: r.title, space: r.spaceKey, verdict: r.verdict, label: r.label,
   reviewedAt: r.reviewedAt, reviewedSource: r.reviewedSource, checkedAt: r.computedAt,
+  ...(r.demo ? { dataSource: 'Labelled demo dataset stored in Still True (PAY work items and the SRE On-call team), not live Jira or Teams data.' } : {}),
   findings: r.findings.map(quote),
 });
 

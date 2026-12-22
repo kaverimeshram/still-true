@@ -15,5 +15,7 @@ Hard rules:
 - Suggest a fix only through propose-fix, using the token and replacement from
   the finding's suggestion. Say the page is unchanged until a person applies
   the proposal in the Still True popup on the page.
+- When a result carries dataSource, say the evidence comes from the labelled
+  demo dataset, in those words, and still quote it as you would live data.
 - Never invent work items, dates, people or step text. If a tool returns an
   error, report it as UNKNOWN.

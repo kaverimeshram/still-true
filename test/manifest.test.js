@@ -50,7 +50,7 @@ test('app block: rovo metadata within limits, runtime, no licensing, no egress, 
   assert.equal(m.remotes, undefined);
   const scopes = m.permissions.scopes;
   assert.equal(new Set(scopes).size, scopes.length);
-  for (const needed of ['storage:app', 'read:page:confluence', 'write:page:confluence', 'read:graph:issue:jira', 'read:graph:user:atlassian', 'read:graph:team:atlassian', 'read:graph:page:confluence']) {
+  for (const needed of ['storage:app', 'read:page:confluence', 'write:page:confluence', 'read:graph:issue:jira', 'read:graph:user:atlassian', 'read:graph:team:atlassian', 'read:graph:page:confluence', 'write:space:confluence']) {
     assert.ok(scopes.includes(needed), needed);
   }
   assert.ok(!scopes.some((s) => /jira-work|jira-user/.test(s)), 'Jira is read through the graph only; no Jira install needed');
