@@ -106,9 +106,9 @@ async function requestConfluence(r, opts = {}) {
   }
   if ((m = /^\/wiki\/api\/v2\/spaces\/(\d+)$/.exec(url))) { const s = spaceById(m[1]); return s ? json(200, s) : json(404, {}); }
   if ((m = /^\/wiki\/api\/v2\/spaces\?keys=([^&]+)&limit=1$/.exec(url))) { const s = site.spaces.get(decodeURIComponent(m[1])); return json(200, { results: s ? [s] : [] }); }
-  if ((m = /^\/wiki\/rest\/api\/space\/([^?]+)\?expand=operations$/.exec(url))) {
-    const key = decodeURIComponent(m[1]);
-    return site.spaces.has(key) ? json(200, { key, operations: site.adminOf.has(key) ? [{ operation: 'administer', targetType: 'space' }] : [{ operation: 'read', targetType: 'space' }] }) : json(404, {});
+  if ((m = /^\/wiki\/api\/v2\/spaces\/(\d+)\/operations$/.exec(url))) {
+    const s = spaceById(m[1]);
+    return s ? json(200, { results: site.adminOf.has(s.key) ? [{ operation: 'administer', targetType: 'space' }] : [{ operation: 'read', targetType: 'space' }] }) : json(404, {});
   }
   if ((m = /^\/wiki\/rest\/api\/content\/(\d+)\?expand=operations$/.exec(url))) {
     const p = site.pages.get(m[1]);

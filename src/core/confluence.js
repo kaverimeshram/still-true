@@ -51,8 +51,9 @@ export const confluence = {
 
   /** Space admin right, read from the viewer's own operations on the space. */
   async canAdminSpace(key) {
-    const s = await call(route`/wiki/rest/api/space/${key}?expand=operations`);
-    return (s.operations || []).some((o) => o.operation === 'administer' && o.targetType === 'space');
+    const space = await confluence.spaceByKey(key);
+    const r = await call(route`/wiki/api/v2/spaces/${space.id}/operations`);
+    return (r.results || []).some((o) => o.operation === 'administer' && o.targetType === 'space');
   },
 
   async canUpdatePage(id) {
