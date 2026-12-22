@@ -19,13 +19,17 @@ async function call(path, options = {}) {
 
 export const jira = {
   async getIssue(key) {
-    const i = await call(route`/rest/api/3/issue/${key}?fields=summary,description,status,resolutiondate`);
+    const [i, info] = await Promise.all([
+      call(route`/rest/api/3/issue/${key}?fields=summary,description,status,resolutiondate`),
+      call(route`/rest/api/3/serverInfo`),
+    ]);
     const f = i.fields || {};
     return {
       key: i.key, summary: f.summary || '', description: f.description || null,
       statusName: f.status?.name || null, statusCategory: f.status?.statusCategory?.key || null,
       resolvedAt: f.resolutiondate ? new Date(f.resolutiondate).toISOString() : null,
-      origin: new URL(i.self).origin,
+      // an app call answers with api.atlassian.com in `self`; serverInfo carries the site users browse
+      origin: new URL(info.baseUrl).origin,
     };
   },
 

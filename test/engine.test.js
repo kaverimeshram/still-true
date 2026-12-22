@@ -23,6 +23,11 @@ const run = (over = {}) => evaluate({
 });
 const rules = (r) => r.findings.map((f) => f.rule);
 
+test('identifier token takes the identifier from a longer target, prose targets stay whole', () => {
+  assert.equal(suggestionFor('pg-replica-02', 'Replace pg-replica-02 with pg-replica-03 after instance resize', 'PAY-31').after, 'pg-replica-03');
+  assert.equal(suggestionFor('Payments Worker Health', 'Rename Payments Worker Health to svc-payments consumer board', 'PAY-2').after, 'svc-payments consumer board');
+});
+
 test('R1 fires on a Done item after review with a change verb that names a step token', () => {
   const r = run({ facts: { workItems: ok([work('PAY-1', 'Remove pgbouncer-01 from payments path', AFTER)]) } });
   assert.equal(r.verdict, 'STALE');

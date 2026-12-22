@@ -174,8 +174,9 @@ async function requestJira(r, opts = {}) {
   let m;
   if (method === 'GET' && (m = /^\/rest\/api\/3\/issue\/([A-Z]+-\d+)\?fields=/.exec(url))) {
     const i = jiraSite.issues.get(m[1]);
-    return i ? json(200, { ...i, id: '1', self: 'https://site.example/rest/api/3/issue/1' }) : json(404, {});
+    return i ? json(200, { ...i, id: '1', self: 'https://api.atlassian.com/ex/jira/cloud-1/rest/api/3/issue/1' }) : json(404, {});
   }
+  if (method === 'GET' && url === '/rest/api/3/serverInfo') return json(200, { baseUrl: 'https://site.example' });
   if (method === 'POST' && (m = /^\/rest\/api\/3\/issue\/([A-Z]+-\d+)\/comment$/.exec(url))) {
     if (jiraSite.commentFails) { jiraSite.commentFails -= 1; return json(500, { message: 'jira down' }); }
     const body = JSON.parse(opts.body).body;

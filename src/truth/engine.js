@@ -47,7 +47,11 @@ const bare = (s) => s.trim().replace(/^[`'"]+|[`'"]+$/g, '');
  */
 function replacementFor(token, summary, description) {
   const { target } = splitChange(summary);
-  if (target) return bare(target);
+  if (target) {
+    // an identifier token is replaced by an identifier: "Replace a-1 with b-2 after the resize" means b-2
+    const first = bare(target.split(/\s+/)[0]).replace(/[.,;:]+$/, '');
+    return IDENT.test(token) && IDENT.test(first) ? first : bare(target);
+  }
   for (const line of String(description || '').split(/\r?\n/)) {
     const c = splitChange(line.replace(/^\s*[-*>\u2022]+\s*/, ''));
     const t = c.target && bare(c.target.split(/\s+/)[0]).replace(/[.,;:]+$/, '');

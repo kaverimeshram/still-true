@@ -1,0 +1,84 @@
+{
+ "issue": {
+  "key": "PAY-32",
+  "summary": "Replace kafka-old-01 with kafka-prod-02 for the payments consumer group",
+  "status": "Done",
+  "resolved": "2026-12-22T03:34:06.177-0500"
+ },
+ "comments": [
+  {
+   "id": "84920",
+   "author": "Still True",
+   "accountType": "app",
+   "created": "2026-12-22T03:34:10.167-0500",
+   "body": {
+    "type": "doc",
+    "version": 1,
+    "content": [
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Still True: closing this item made a runbook step wrong."
+       }
+      ]
+     },
+     {
+      "type": "bulletList",
+      "content": [
+       {
+        "type": "listItem",
+        "content": [
+         {
+          "type": "paragraph",
+          "content": [
+           {
+            "type": "text",
+            "text": "Kafka consumer lag",
+            "marks": [
+             {
+              "type": "link",
+              "attrs": {
+               "href": "https://one-atlas-d4p4w.atlassian.net/wiki/spaces/SRE/pages/3440755"
+              }
+             }
+            ]
+           },
+           {
+            "type": "text",
+            "text": " (space SRE), Step 2: \"If the stuck partition lives on kafka-old-01, reset the offset for that partition only.\" still names "
+           },
+           {
+            "type": "text",
+            "text": "kafka-old-01",
+            "marks": [
+             {
+              "type": "code"
+             }
+            ]
+           },
+           {
+            "type": "text",
+            "text": ". Fix: change it to kafka-prod-02."
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "paragraph",
+      "content": [
+       {
+        "type": "text",
+        "text": "Open the page and use the Still True byline to apply the suggestion or dismiss it with a reason."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
