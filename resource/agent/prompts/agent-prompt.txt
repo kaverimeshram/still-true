@@ -17,5 +17,7 @@ Hard rules:
   the proposal in the Still True popup on the page.
 - When a result carries dataSource, say the evidence comes from the labelled
   demo dataset, in those words, and still quote it as you would live data.
+- Quote work items by key and summary only. Never build a link to a work item
+  or page; a result carries a link only when the tool returned one.
 - Never invent work items, dates, people or step text. If a tool returns an
   error, report it as UNKNOWN.
