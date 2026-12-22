@@ -159,3 +159,17 @@ test('suggestionFor: replace A with B, and annotate when nothing says what repla
   assert.deepEqual(suggestionFor('redis-old', 'Replace redis-old with redis-cluster-2.', 'PAY-1'), { before: 'redis-old', after: 'redis-cluster-2', basis: 'rename' });
   assert.equal(suggestionFor('redis-old', 'Retire redis-old', 'PAY-1').basis, 'annotate');
 });
+
+test('must-fail: the replacement name inside "Rename A to B" does not contradict a page that already says B', () => {
+  const afterRename = parsePage(doc(H(2, 'Procedure'), OL([T('Watch '), code('svc-payments-consumer'), T('.')])));
+  const r = run({ parsed: afterRename, facts: { workItems: ok([work('PAY-2', 'Rename Payments Worker Health dashboard to svc-payments-consumer', AFTER), work('PAY-3', 'Migrate traffic to svc-payments-consumer', AFTER)]) } });
+  assert.ok(!rules(r).includes('STEP_CONTRADICTED'));
+});
+
+test('an annotated token is not offered a second annotation', () => {
+  const annotated = parsePage(doc(H(2, 'Procedure'), OL([T('Drain '), code('pgbouncer-01'), T(' [STALE per PAY-1: update this step].')])));
+  const r = run({ parsed: annotated, facts: { workItems: ok([work('PAY-1', 'Remove pgbouncer-01 from payments path', AFTER)]) } });
+  const f = r.findings.find((x) => x.rule === 'STEP_CONTRADICTED');
+  assert.ok(f, 'still contradicted until a human verifies or dismisses');
+  assert.equal(f.suggestion, null);
+});

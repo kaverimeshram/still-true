@@ -11,7 +11,7 @@
   "name": "still-true",
   "private": true,
   "scripts": {
-    "test": "node --test --experimental-test-module-mocks test/"
+    "test": "node --test --experimental-test-module-mocks \"test/*.test.js\""
   },
   "type": "module",
   "version": "0.1.0"

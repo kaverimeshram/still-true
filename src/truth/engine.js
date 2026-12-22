@@ -21,13 +21,26 @@ const verbRegex = (verbs) => new RegExp(`\\b(?:${verbs.map((v) => stem(v).replac
 
 const clean = (s) => s.trim().replace(/[.,;:]+$/, '');
 
-/** "Rename A to B", "Migrate X from A to B", "Replace A with B": the whole token must sit inside A. */
-export function suggestionFor(token, summary, key) {
-  const patterns = [/\brenam\w*\s+(.+?)\s+to\s+(.+)$/i, /\bfrom\s+(.+?)\s+to\s+(.+)$/i, /\breplac\w*\s+(.+?)\s+with\s+(.+)$/i];
-  for (const p of patterns) {
+const SPLITS = [
+  /\brenam\w*\s+(.+?)\s+to\s+(.+)$/i,
+  /\bfrom\s+(.+?)\s+to\s+(.+)$/i,
+  /\breplac\w*\s+(.+?)\s+with\s+(.+)$/i,
+  /\b(?:migrat|mov|switch|repoint)\w*\s+(.+?)\s+to\s+(.+)$/i,
+];
+
+/** "Rename A to B", "Migrate from A to B", "Replace A with B": subject is A, target is B. Otherwise the whole summary is the subject. */
+export function splitChange(summary) {
+  for (const p of SPLITS) {
     const m = p.exec(summary);
-    if (m && hasToken(m[1], token)) return { before: token, after: clean(m[2]), basis: 'rename' };
+    if (m) return { subject: m[1], target: m[2].trim().replace(/[.,;:]+$/, '') };
   }
+  return { subject: summary, target: null };
+}
+
+export function suggestionFor(token, summary, key, stepText = '') {
+  const { target } = splitChange(summary);
+  if (target && target.toLowerCase() !== token.toLowerCase()) return { before: token, after: target, basis: 'rename' };
+  if (stepText.includes(`[STALE per ${key}`)) return null;
   return { before: token, after: `${token} [STALE per ${key}: update this step]`, basis: 'annotate' };
 }
 
@@ -81,7 +94,8 @@ export function evaluate({ page, parsed, facts, config = {}, flags = [], dismiss
     for (const step of parsed.steps) {
       const seen = new Set();
       for (const w of changers) {
-        const t = step.tokens.find((tok) => hasToken(w.summary, tok.token));
+        const { subject } = splitChange(w.summary);
+        const t = step.tokens.find((tok) => hasToken(subject, tok.token));
         if (!t || seen.has(w.key)) continue;
         seen.add(w.key);
         findings.push({
@@ -89,7 +103,7 @@ export function evaluate({ page, parsed, facts, config = {}, flags = [], dismiss
           step: { index: step.index, label: step.label, text: step.text },
           token: t.token,
           evidence: { kind: 'workItem', key: w.key, summary: w.summary, doneAt: w.resolvedAt, url: w.webUrl || null },
-          suggestion: suggestionFor(t.token, w.summary, w.key),
+          suggestion: suggestionFor(t.token, w.summary, w.key, step.text),
         });
       }
     }

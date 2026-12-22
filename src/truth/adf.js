@@ -134,15 +134,36 @@ export function parsePage(doc) {
   return { steps, escalation: { found: esc.found, mentions: mentionsOf(esc.blocks) }, lastReviewed: findLastReviewed(doc) };
 }
 
-/** Rewrites every whole-token occurrence of before inside step stepIndex. Returns { doc, count }; the input is not mutated. */
+/**
+ * Rewrites every whole-token occurrence of before inside step stepIndex. Returns { doc, count }; the input is not mutated.
+ * When after is before plus a tail (an annotation), the token node is left exactly as it was and the tail is
+ * inserted as a bold text node next to it, so the token stays checkable until a human verifies the step.
+ */
 export function replaceInStep(doc, stepIndex, before, after) {
   const copy = structuredClone(doc);
   const step = parsePage(copy).steps.find((s) => s.index === stepIndex);
+  const tail = after.startsWith(before) && after.length > before.length ? after.slice(before.length) : null;
   let count = 0;
-  const re = tokenRegex(before, 'gi');
   const walk = (n) => {
-    if (n.type === 'text' && n.text) n.text = n.text.replace(re, () => { count += 1; return after; });
-    CHILDREN(n).forEach(walk);
+    if (!Array.isArray(n.content)) return;
+    if (!tail) {
+      for (const c of n.content) if (c.type === 'text' && c.text) c.text = c.text.replace(tokenRegex(before, 'gi'), () => { count += 1; return after; });
+    } else {
+      n.content = n.content.flatMap((c) => {
+        if (c.type !== 'text' || !c.text || !tokenRegex(before).test(c.text)) return [c];
+        const parts = [];
+        let at = 0;
+        for (const m of c.text.matchAll(tokenRegex(before, 'gi'))) {
+          const end = m.index + m[0].length;
+          parts.push({ ...c, text: c.text.slice(at, end) });
+          parts.push({ type: 'text', text: tail, marks: [...(c.marks || []).filter((k) => k.type !== 'code'), { type: 'strong' }] });
+          at = end; count += 1;
+        }
+        if (at < c.text.length) parts.push({ ...c, text: c.text.slice(at) });
+        return parts;
+      });
+    }
+    n.content.forEach(walk);
   };
   (step?.blocks || []).forEach(walk);
   return { doc: copy, count };

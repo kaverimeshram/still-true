@@ -64,3 +64,16 @@ test('replaceInStep rewrites one step only and never mutates the input', () => {
   assert.equal(replaceInStep(page, 2, 'pgbouncer-01', 'x').count, 0);
   assert.equal(replaceInStep(page, 1, 'missing-token', 'x').count, 0);
 });
+
+test('replaceInStep with an annotation keeps the token node intact and adds a bold tail node', () => {
+  const { doc: next, count } = replaceInStep(page, 1, 'pgbouncer-01', 'pgbouncer-01 [STALE per PAY-1: update this step]');
+  assert.equal(count, 1);
+  const item = next.content[1].content[0].content[0].content;
+  const tokenNode = item.find((n) => n.text === 'pgbouncer-01');
+  assert.deepEqual(tokenNode.marks, [{ type: 'code' }]);
+  const tailNode = item[item.indexOf(tokenNode) + 1];
+  assert.equal(tailNode.text, ' [STALE per PAY-1: update this step]');
+  assert.deepEqual(tailNode.marks, [{ type: 'strong' }]);
+  assert.match(textOf(next), /Drain pgbouncer-01 \[STALE per PAY-1: update this step\] first\./);
+  assert.ok(parsePage(next).steps[0].tokens.some((t) => t.token === 'pgbouncer-01'), 'token is still checkable');
+});
