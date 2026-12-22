@@ -85,10 +85,12 @@ export function createGraph({ request, cache = new Map() }) {
       const bad = reads.find((r) => r.status !== 'ok');
       if (bad) return { status: bad.status, error: bad.error, rows: [] };
       const seen = new Map();
-      reads.flatMap((r) => r.rows).filter((n) => n.key).forEach((n) => seen.set(n.key, {
-        key: n.key, summary: n.summary || '', statusCategory: n.status?.statusCategory?.key || null,
-        statusName: n.status?.name || null, resolvedAt: n.resolvedAt || null, webUrl: n.webUrl || null,
-      }));
+      for (const n of reads.flatMap((r) => r.rows)) {
+        if (n.key && !seen.has(n.key)) seen.set(n.key, {
+          key: n.key, summary: n.summary || '', statusCategory: n.status?.statusCategory?.key || null,
+          statusName: n.status?.name || null, resolvedAt: n.resolvedAt || null, webUrl: n.webUrl || null,
+        });
+      }
       return { status: 'ok', rows: [...seen.values()], truncated: reads.some((r) => r.truncated) };
     },
     /** Settings picker: teams linked to a Confluence space, Jira projects linked to a team. */
