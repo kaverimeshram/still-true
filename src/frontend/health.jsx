@@ -223,7 +223,7 @@ const App = () => {
   };
   const demo = {
     busy,
-    setup: () => run('setupDemo', (r) => `Demo ready in space ${r.space}${r.createdSpace ? ' (created)' : ''}: ${r.created.length} runbook(s) created, ${r.reused.length} reused. ${r.source === 'live' ? `Reading live Jira project ${r.project} and team ${r.team} through Teamwork Graph.` : `Reading the demo dataset stored in Still True (${r.reason}).`} Open the Runbooks tab.`),
+    setup: () => run('setupDemo', (r) => `Demo ready in space ${r.space}${r.createdSpace ? ' (created)' : ''}: ${r.created.length} runbook(s) created, ${r.reused.length} reused. ${r.source === 'live' ? `Reading live Jira project ${r.project} and team ${r.team} through Teamwork Graph.` : `Reading the demo dataset stored in Still True (${String(r.reason).replace(/\.$/, '')}).`} Open the Runbooks tab.`),
     reset: () => run('purgeDemo', (r) => `Removed ${r.removed.length} demo page(s) and the demo dataset. Receipts stay in the chain.`),
   };
   return (
